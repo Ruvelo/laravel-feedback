@@ -207,7 +207,7 @@ For deeper changes, publish the views (`php artisan vendor:publish --tag=feedbac
 Shipping closes the loop by itself:
 
 1. **Mark a request shipped** (the manage panel, `Feedback::ship($request)`, or the JSON API) without picking an entry, and a **draft changelog entry** is created for it: titled after the request, labelled `new`, prefilled with what was asked and a link back to the request with its vote count, and linked to it. Edit it under **Manage › Changelog** and publish when you're ready. Pick an existing entry instead and it's linked as before; nothing is drafted for a request that already has one.
-2. **Voters and the author get a `RequestStatusChanged` notification.** By default right away (`shipping.notify` = `shipped`), linking to the request until the entry is published, and to the entry after. With `shipping.notify` = `published` they hear when the entry goes live, and the notification links straight to it; a request shipped with no entry at all is still announced right away. Nobody is told twice, nobody hears about their own change.
+2. **Voters and the author get a `RequestStatusChanged` notification.** By default right away (`shipping.notify` = `shipped`): the notification links to the request while its entry is still a draft, or to the entry if it is already published. With `shipping.notify` = `published` they hear when the entry goes live, and the notification links straight to it; a request shipped with no entry at all is still announced right away. Nobody is told twice, nobody hears about their own change.
 
 ```php
 use Ruvelo\Feedback\Feedback;
