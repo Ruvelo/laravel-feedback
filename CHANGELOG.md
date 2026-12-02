@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-03
+
 ### Added
 
 - Shipping a request without a changelog entry drafts one: titled after the request, labelled (`shipping.label`, `new` by default), prefilled with what was asked and a link back with the vote count, and linked to the request. Configurable with `shipping.draft_changelog` (`FEEDBACK_DRAFT_CHANGELOG`); never while the changelog section is off. `Feedback::draftEntry()` does it on its own, and an `EntryDrafted` event fires.
@@ -41,5 +43,6 @@ First release.
 - Laravel Boost guidelines in `resources/boost/guidelines/core.blade.php`.
 - Ruvelo house style UI: light and dark, scoped styles, themable through CSS variables.
 
-[Unreleased]: https://github.com/Ruvelo/laravel-feedback/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/Ruvelo/laravel-feedback/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/Ruvelo/laravel-feedback/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/Ruvelo/laravel-feedback/releases/tag/v1.0.0
