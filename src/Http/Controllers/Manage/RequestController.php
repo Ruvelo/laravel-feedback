@@ -112,14 +112,24 @@ class RequestController extends Controller
         $note = isset($data['note']) ? (string) $data['note'] : null;
         $notify = $request->boolean('notify', true);
 
+        $drafted = false;
+
         if ($data['status'] === 'shipped') {
             $entry = isset($data['entry']) ? Entry::query()->find((int) $data['entry']) : null;
+            $before = $featureRequest->entry_id;
             Feedback::ship($featureRequest, $entry, $note, $by, $notify);
+            $drafted = $entry === null && $before === null && $featureRequest->entry_id !== null;
         } else {
             Feedback::changeStatus($featureRequest, (string) $data['status'], $note, $by, $notify);
         }
 
-        return $this->done($request, $featureRequest, 'Status changed to '.Palette::statusLabel((string) $data['status']).'.'.($notify ? ' Voters will hear about it.' : ''));
+        $heard = match (true) {
+            ! $notify => '',
+            $data['status'] === 'shipped' && config('feedback.shipping.notify', 'shipped') === 'published' && $featureRequest->entry !== null && ! $featureRequest->entry->isPublished() => ' Voters will hear about it when its changelog entry is published.',
+            default => ' Voters will hear about it.',
+        };
+
+        return $this->done($request, $featureRequest, 'Status changed to '.Palette::statusLabel((string) $data['status']).'.'.$heard.($drafted ? ' A changelog entry was drafted for it: edit and publish it under Changelog.' : ''));
     }
 
     public function pin(Request $request, FeatureRequest $featureRequest): RedirectResponse|JsonResponse

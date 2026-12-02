@@ -32,7 +32,8 @@
         "laravel/pint": "^1.32",
         "orchestra/testbench": "^10.0|^11.0",
         "phpunit/phpunit": "^11.5|^12.0",
-        "ruvelo/laravel-comments": "^1.1"
+        "ruvelo/laravel-comments": "^1.1",
+        "ruvelo/laravel-inbox": "^1.0"
     },
     "suggest": {
         "ruvelo/laravel-comments": "Richer comment threads on requests: reactions, mentions and moderation (^1.1).",

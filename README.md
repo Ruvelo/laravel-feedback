@@ -86,7 +86,8 @@ Open `/feedback`. Define a `feedback-manage` gate to let your team in, and drop 
 - **Public roadmap**: your planned, in-progress and shipped requests as columns.
 - **Changelog**: Markdown entries with labels, cover images, drafts and scheduling, linked requests, RSS and Atom feeds.
 - **"What's new" widget**: an unread badge per user (a last-seen time; a cookie for guests) and a dropdown of recent entries.
-- **Notifications** for authors and voters when a request changes status or ships, through any Laravel channels.
+- **Shipped → changelog → voters, in one step**: marking a request shipped drafts a changelog entry for it (titled, prefilled with what was asked and a link back, and linked), and its voters get a notification, right away or once the entry is published, your choice.
+- **Notifications** for authors and voters when a request changes status or ships, through any Laravel channels. They show up in [ruvelo/laravel-inbox](https://github.com/Ruvelo/laravel-inbox) with no setup, and respect its per-person preferences.
 - **Admin area**: an approval queue (optional), status changes with public notes, merging, editing, categories and tags, the changelog editor and stats.
 - **Safe by default**: everything escaped, raw HTML in Markdown escaped, `javascript:` links dropped, images in user posts turned into links. Rate limits and a honeypot on every public write. Guests trying to write go to your `login` route, or get a 403: never a 500.
 - **Works without JavaScript**, and gets better with it: votes, similar requests, replies and the editor preview happen in place.
@@ -98,6 +99,7 @@ Open `/feedback`. Define a `feedback-manage` gate to let your team in, and drop 
 - PHP 8.3+
 - Laravel 12 or 13
 - Any database Laravel supports (tested on SQLite)
+- Optional: [`ruvelo/laravel-inbox`](https://github.com/Ruvelo/laravel-inbox) ^1.0 for an in-app inbox and bell, and [`ruvelo/laravel-comments`](https://github.com/Ruvelo/laravel-comments) ^1.1 for richer comments (see [Integrations](#integrations))
 
 ## Getting started
 
@@ -173,6 +175,9 @@ php artisan vendor:publish --tag=feedback-config
 | `notifications.enabled` | `true` (`FEEDBACK_NOTIFICATIONS`) | Tell authors and voters about status changes |
 | `notifications.channels` | `['database', 'mail']` | Any Laravel channels |
 | `notifications.statuses` | `null` | Only notify for these statuses; `null` for all |
+| `shipping.draft_changelog` | `true` (`FEEDBACK_DRAFT_CHANGELOG`) | Shipping a request with no changelog entry drafts one for it, linked. Never while the changelog section is off |
+| `shipping.label` | `new` | The changelog label the drafted entry gets (a key of `changelog.labels`; an unknown key means none) |
+| `shipping.notify` | `shipped` (`FEEDBACK_SHIPPED_NOTIFY`) | When voters hear "Shipped": `shipped` (as soon as you mark it) or `published` (once its changelog entry is live, linking to it) |
 | `rate_limits.requests` / `.comments` / `.votes` | `5` / `10` / `60` | Per user per minute, through the routes. `null` turns one off |
 | `honeypot` | `website` | Hidden field name; posts that fill it are dropped. `null` turns it off |
 | `max_length.title` / `.body` / `.comment` | `160` / `10000` / `5000` | Characters |
@@ -195,6 +200,58 @@ To render the portal inside your app's chrome, set `layout` to your layout view:
 
 For deeper changes, publish the views (`php artisan vendor:publish --tag=feedback-views`). They land in `resources/views/vendor/feedback`: the board, request, roadmap and changelog pages, the admin area in `manage/`, the widget in `components/whats-new.blade.php`, and the `partials/` they're built from.
 
+## Integrations
+
+### Shipped → changelog → voters
+
+Shipping closes the loop by itself:
+
+1. **Mark a request shipped** (the manage panel, `Feedback::ship($request)`, or the JSON API) without picking an entry, and a **draft changelog entry** is created for it: titled after the request, labelled `new`, prefilled with what was asked and a link back to the request with its vote count, and linked to it. Edit it under **Manage › Changelog** and publish when you're ready. Pick an existing entry instead and it's linked as before; nothing is drafted for a request that already has one.
+2. **Voters and the author get a `RequestStatusChanged` notification.** By default right away (`shipping.notify` = `shipped`): the notification links to the request while its entry is still a draft, or to the entry if it is already published. With `shipping.notify` = `published` they hear when the entry goes live, and the notification links straight to it; a request shipped with no entry at all is still announced right away. Nobody is told twice, nobody hears about their own change.
+
+```php
+use Ruvelo\Feedback\Feedback;
+
+Feedback::ship($request, by: $admin);          // drafts and links an entry, tells voters
+$entry = $request->entry;                      // the draft
+Feedback::saveEntry($entry, ['body' => $notes, 'published_at' => now()]);   // goes live
+
+Feedback::ship($request, $entry);              // or link one you already wrote
+Feedback::draftEntry($request);                // just draft the entry, no status change
+```
+
+Turn drafting off with `FEEDBACK_DRAFT_CHANGELOG=false`. Listen for `EntryDrafted` to, say, ping the team in Slack.
+
+### Feedback → inbox
+
+Install [ruvelo/laravel-inbox](https://github.com/Ruvelo/laravel-inbox) and status changes show up in its inbox page and bell: the notification's database payload already has the shape it reads.
+
+```json
+{ "title": "Shipped: Dark mode", "body": "It’s live. You voted for this.", "url": "https://…/feedback/changelog/dark-mode-is-here",
+  "icon": "🚀", "request_id": 12, "status": "shipped", "entry_id": 4 }
+```
+
+To let people switch these off on the inbox's preferences page, register the type; `RequestStatusChanged::via()` checks the inbox's choices whenever the inbox is installed:
+
+```php
+use Ruvelo\Feedback\Notifications\RequestStatusChanged;
+use Ruvelo\Inbox\Inbox;
+
+Inbox::preferences([
+    RequestStatusChanged::class => [
+        'label' => 'Requests you voted for',
+        'description' => 'When something you asked for or voted for changes status or ships.',
+        'channels' => ['mail', 'database'],
+    ],
+]);
+```
+
+The inbox is optional: without it the notification goes through `notifications.channels` as usual.
+
+### Comments
+
+With [ruvelo/laravel-comments](https://github.com/Ruvelo/laravel-comments) installed, requests use its threads (reactions, mentions, moderation); see `comments.driver`.
+
 ## For developers
 
 ### PHP API
@@ -210,7 +267,8 @@ Feedback::unvote($request, $other);
 Feedback::toggleVote($request, $other);      // whether they're voting now
 Feedback::comment($request, $user, 'Me too', parent: $comment);
 Feedback::changeStatus($request, 'planned', 'Starting in March.', by: $admin);   // notifies, unless notify: false
-Feedback::ship($request, $entry, by: $admin);
+Feedback::ship($request, $entry, by: $admin);   // without $entry, drafts one (shipping.draft_changelog)
+Feedback::draftEntry($request);              // a linked draft entry, prefilled from the request
 Feedback::merge($duplicate, into: $request, by: $admin);
 Feedback::pin($request);
 Feedback::update($request, ['title' => 'Dark theme', 'tags' => ['Quick win']]);
@@ -293,6 +351,7 @@ All in `Ruvelo\Feedback\Events`:
 | `CommentPosted`, `CommentDeleted` | Built-in comments |
 | `EntrySaved` | A changelog entry is created or changed |
 | `EntryPublished` | An entry goes live (once per entry) |
+| `EntryDrafted` | Shipping drafted an entry for a request: `$entry`, `$request` |
 | `EntryDeleted` | An entry is deleted |
 | `CategorySaved`, `CategoryDeleted`, `TagSaved`, `TagDeleted` | Taxonomy changes |
 
@@ -302,7 +361,7 @@ All extend `FeedbackException` and render themselves as the right response when 
 
 ### Notifications
 
-`Ruvelo\Feedback\Notifications\RequestStatusChanged` is a regular notification. `toArray()` returns `title` ("Shipped: Usage-based billing"), `body`, `url` (the changelog entry for shipped requests), `request_id` and `status`; `toMail()` is there for the `mail` channel. Nobody hears about their own change.
+`Ruvelo\Feedback\Notifications\RequestStatusChanged` is a regular notification. `toArray()` returns `title` ("Shipped: Usage-based billing"), `body`, `url` (the changelog entry for shipped requests, once it's published), `icon`, `request_id`, `status` and `entry_id` (when the url is the entry); `toMail()` is there for the `mail` channel. Nobody hears about their own change. With ruvelo/laravel-inbox installed, `via()` also respects each person's [inbox preferences](#feedback--inbox).
 
 It's queued (`ShouldQueue`) and dispatched after the database transaction commits, so shipping a request with hundreds of voters never sends mail inside the web request. Run a queue worker in production; on the `sync` queue it sends right away.
 
@@ -318,6 +377,15 @@ FeatureRequest::factory()->titled('Dark mode')->pending()->create();
 Entry::factory()->labels('new', 'fixed')->create();
 Entry::factory()->draft()->create();
 ```
+
+## Upgrading
+
+**To 1.1 (unreleased).** No migration and no code changes. Two behaviours are new, both configurable:
+
+- Shipping a request with no changelog entry now **drafts one** for it. Drafts are never public, but they appear in Manage › Changelog. Set `FEEDBACK_DRAFT_CHANGELOG=false` (or `shipping.draft_changelog`) to keep the old behaviour.
+- The notification's payload gains `icon` and `entry_id`. Existing keys are unchanged.
+
+If you published the config, add the `shipping` block from the package's `config/feedback.php`; the defaults apply without it. If you published the views, `partials/manage-panel.blade.php` gained the "Draft a new changelog entry" hint.
 
 ## Using an AI coding agent?
 

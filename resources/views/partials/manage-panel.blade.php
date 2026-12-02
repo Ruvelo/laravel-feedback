@@ -19,16 +19,19 @@
         </select>
         @error('status') <p class="fb-error">{{ $message }}</p> @enderror
 
+        @php($draftsEntry = config('feedback.shipping.draft_changelog', true) && \Ruvelo\Feedback\Feedback::enabled('changelog') && $feature->entry_id === null)
         @if ($entries->isNotEmpty())
             <div data-feedback-entry-field>
                 <label for="fb-entry">Shipped in <span class="fb-muted">(when shipped)</span></label>
                 <select id="fb-entry" name="entry">
-                    <option value="">No changelog entry</option>
+                    <option value="">{{ $draftsEntry ? 'Draft a new changelog entry' : 'No changelog entry' }}</option>
                     @foreach ($entries as $entryOption)
                         <option value="{{ $entryOption->id }}" @selected((string) old('entry', $feature->entry_id) === (string) $entryOption->id)>{{ $entryOption->title }}{{ $entryOption->isPublished() ? '' : ' (draft)' }}</option>
                     @endforeach
                 </select>
             </div>
+        @elseif ($draftsEntry)
+            <p class="fb-muted" data-feedback-entry-field>Shipping it drafts a changelog entry, linked to this request, for you to edit and publish.</p>
         @endif
 
         <label for="fb-note">Public note <span class="fb-muted">(optional)</span></label>

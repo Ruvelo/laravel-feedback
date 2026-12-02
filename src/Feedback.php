@@ -21,6 +21,7 @@ use Ruvelo\Feedback\Events\CategorySaved;
 use Ruvelo\Feedback\Events\CommentDeleted;
 use Ruvelo\Feedback\Events\CommentPosted;
 use Ruvelo\Feedback\Events\EntryDeleted;
+use Ruvelo\Feedback\Events\EntryDrafted;
 use Ruvelo\Feedback\Events\EntryPublished;
 use Ruvelo\Feedback\Events\EntrySaved;
 use Ruvelo\Feedback\Events\RequestApproved;
@@ -53,6 +54,7 @@ use Ruvelo\Feedback\Models\Tag;
 use Ruvelo\Feedback\Models\Vote;
 use Ruvelo\Feedback\Notifications\Notifier;
 use Ruvelo\Feedback\Support\Palette;
+use Ruvelo\Feedback\Support\Text;
 
 /**
  * The feedback board, roadmap and changelog's public PHP API, and the one
@@ -325,7 +327,11 @@ final class Feedback
 
     /**
      * Mark a request as shipped, linked to the changelog entry that
-     * announces it.
+     * announces it. Without an entry (and none linked yet), a draft entry
+     * is written for it, unless `shipping.draft_changelog` is off.
+     *
+     * Voters hear about it right away, or, with `shipping.notify` set to
+     * 'published', once its changelog entry is live.
      *
      * @throws InvalidStatus when there's no `shipped` status
      */
@@ -340,7 +346,54 @@ final class Feedback
             return $request;
         }
 
-        return self::changeStatus($request, 'shipped', $note, $by, $notify);
+        if ($entry === null && $request->entry_id === null && $request->status !== 'shipped' && self::draftsChangelog()) {
+            self::draftEntry($request, $by);
+        }
+
+        // Wait for the entry to go live: saveEntry() tells voters then.
+        $linked = $request->entry;
+        $wait = self::notifiesOnPublish() && $linked !== null && ! $linked->isPublished();
+
+        return self::changeStatus($request, 'shipped', $note, $by, $notify && ! $wait);
+    }
+
+    /**
+     * Draft the changelog entry for a request being shipped: titled after
+     * it, prefilled with what was asked and a link back, and linked to it.
+     */
+    public static function draftEntry(FeatureRequest $request, ?Model $by = null): Entry
+    {
+        $label = config('feedback.shipping.label', 'new');
+        $labels = is_string($label) && isset(Palette::changelogLabels()[$label]) ? [$label] : [];
+
+        $votes = $request->votes_count === 1 ? '1 vote' : $request->votes_count.' votes';
+        $asked = Text::excerpt($request->body, 400);
+        $body = ($asked !== '' ? '> '.$asked."\n\n" : '')
+            .'You asked for it on the board: ['.str_replace(['[', ']'], ['\\[', '\\]'], $request->title).']('.$request->url().') ('.$votes.').';
+
+        $entry = self::saveEntry(new Entry, [
+            'title' => $request->title,
+            'body' => $body,
+            'labels' => $labels,
+            'published_at' => null,
+        ], [$request], $by, notify: false);
+
+        $request->forceFill(['entry_id' => $entry->id])->syncOriginalAttribute('entry_id');
+        $request->setRelation('entry', $entry);
+
+        event(new EntryDrafted($entry, $request));
+
+        return $entry;
+    }
+
+    private static function draftsChangelog(): bool
+    {
+        return (bool) config('feedback.shipping.draft_changelog', true) && self::enabled('changelog');
+    }
+
+    private static function notifiesOnPublish(): bool
+    {
+        return config('feedback.shipping.notify', 'shipped') === 'published';
     }
 
     // --- Merging ------------------------------------------------------------
@@ -681,6 +734,9 @@ final class Feedback
             foreach ($entry->requests()->with('entry')->get() as $request) {
                 if ($request->status !== 'shipped' && ! $request->isMerged()) {
                     self::ship($request, $entry, null, $author, $notify);
+                } elseif (! $wasPublished && $notify && self::notifiesOnPublish() && $request->status === 'shipped' && ! $request->isMerged()) {
+                    // Shipped while its entry was a draft: voters hear now, with the link.
+                    Notifier::statusChanged($request, null, 'shipped', $request->status_note, $author);
                 }
             }
         }
@@ -725,7 +781,7 @@ final class Feedback
     public static function similar(string $title, ?int $limit = null, ?Model $viewer = null): Collection
     {
         $limit ??= max(1, (int) config('feedback.board.similar', 5));
-        $words = Support\Text::words($title);
+        $words = Text::words($title);
 
         if ($words === [] || mb_strlen(trim($title)) < 3) {
             return new Collection;
