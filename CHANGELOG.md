@@ -6,6 +6,14 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- Shipping a request without a changelog entry drafts one: titled after the request, labelled (`shipping.label`, `new` by default), prefilled with what was asked and a link back with the vote count, and linked to the request. Configurable with `shipping.draft_changelog` (`FEEDBACK_DRAFT_CHANGELOG`); never while the changelog section is off. `Feedback::draftEntry()` does it on its own, and an `EntryDrafted` event fires.
+- `shipping.notify` (`FEEDBACK_SHIPPED_NOTIFY`): voters hear "Shipped" as soon as it's marked (`shipped`, the default and the old behaviour) or once its changelog entry is published (`published`), with a link straight to the entry.
+- `RequestStatusChanged` respects each person's preferences from ruvelo/laravel-inbox when the inbox is installed (register the type with `Inbox::preferences()`).
+- The notification payload gains `icon` (🚀 for shipped) and `entry_id`, so the inbox shows an icon.
+- The manage panel says when shipping will draft an entry, and the status flash says when one was drafted and when voters will hear.
+
 ## [1.0.0] - 2026-10-08
 
 First release.

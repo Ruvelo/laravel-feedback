@@ -14,13 +14,16 @@ use Illuminate\Support\Facades\Schema;
 use Ruvelo\Feedback\Models\FeatureRequest;
 use Ruvelo\Feedback\Support\Palette;
 use Ruvelo\Feedback\Support\Text;
+use Ruvelo\Inbox\Inbox;
 
 /**
  * A request you posted or voted for changed status: "Shipped: Usage-based
  * billing".
  *
- * toArray() returns `title`, `body` and `url`, the shape
- * ruvelo/laravel-inbox shows without any setup.
+ * toArray() returns `title`, `body`, `url` and `icon`, the shape
+ * ruvelo/laravel-inbox shows without any setup. With the inbox installed,
+ * each person's choices on its preferences page are respected (when this
+ * class is registered there as a preference type).
  *
  * Queued: shipping a popular request can mean mail to hundreds of voters,
  * which must not happen inside the request that changed the status. It is
@@ -61,11 +64,16 @@ class RequestStatusChanged extends Notification implements ShouldQueue
             $channels = array_values(array_diff($channels, ['mail']));
         }
 
+        // ruvelo/laravel-inbox, when installed: what this person switched off.
+        if ($notifiable instanceof Model && class_exists(Inbox::class)) {
+            $channels = Inbox::filterChannels($notifiable, static::class, $channels);
+        }
+
         return $channels;
     }
 
     /**
-     * @return array{title: string, body: string, url: string, request_id: int, status: string}
+     * @return array{title: string, body: string, url: string, icon: string, request_id: int, status: string, entry_id: int|null}
      */
     public function toArray(object $notifiable): array
     {
@@ -73,9 +81,25 @@ class RequestStatusChanged extends Notification implements ShouldQueue
             'title' => $this->title(),
             'body' => $this->body($notifiable),
             'url' => $this->url(),
+            'icon' => $this->icon(),
             'request_id' => $this->request->id,
             'status' => $this->to,
+            'entry_id' => $this->entryUrl() !== null ? $this->request->entry_id : null,
         ];
+    }
+
+    /**
+     * The emoji the inbox shows beside it.
+     */
+    public function icon(): string
+    {
+        return match ($this->to) {
+            'shipped' => '🚀',
+            'closed' => '🗂️',
+            'in_progress' => '🛠️',
+            'planned' => '🗓️',
+            default => '💬',
+        };
     }
 
     public function toMail(object $notifiable): MailMessage

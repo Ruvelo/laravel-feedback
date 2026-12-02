@@ -206,7 +206,9 @@ return [
     | `title`, `body` and `url` in toArray(), so ruvelo/laravel-inbox shows
     | them. The `database` channel is skipped if your app has no
     | notifications table yet. `statuses` limits which changes notify; null
-    | means all of them.
+    | means all of them. With ruvelo/laravel-inbox installed, people's
+    | choices on its preferences page are respected too (register the
+    | RequestStatusChanged type there to offer a switch).
     |
     */
 
@@ -214,6 +216,30 @@ return [
         'enabled' => (bool) env('FEEDBACK_NOTIFICATIONS', true),
         'channels' => ['database', 'mail'],
         'statuses' => null,
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Shipping
+    |--------------------------------------------------------------------------
+    |
+    | Marking a request shipped without picking a changelog entry drafts one
+    | for it (`draft_changelog`): titled after the request, prefilled with
+    | what was asked and a link back, tagged with `label`, and linked, so
+    | publishing it later links the request from the changelog. Nothing is
+    | drafted while the changelog section is off.
+    |
+    | `notify` is when voters hear "Shipped": 'shipped' (as soon as you mark
+    | it) or 'published' (once its changelog entry is live, so the
+    | notification links to it; requests shipped without an entry are still
+    | announced right away).
+    |
+    */
+
+    'shipping' => [
+        'draft_changelog' => (bool) env('FEEDBACK_DRAFT_CHANGELOG', true),
+        'label' => 'new',
+        'notify' => env('FEEDBACK_SHIPPED_NOTIFY', 'shipped'),
     ],
 
     /*
