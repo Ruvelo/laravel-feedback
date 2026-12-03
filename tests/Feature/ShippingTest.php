@@ -16,8 +16,27 @@ use Ruvelo\Inbox\InboxMessage;
 
 class ShippingTest extends TestCase
 {
+    public function test_shipping_drafts_nothing_by_default(): void
+    {
+        Event::fake([EntryDrafted::class]);
+        $this->assertFalse(config('feedback.shipping.draft_changelog'));
+        $this->managers('Maya Okafor');
+        $maya = $this->user('Maya Okafor');
+        $request = Feedback::post($this->user(), 'Dark mode');
+
+        $this->actingAs($maya)->get($request->url())->assertDontSee('Shipping it drafts a changelog entry');
+
+        Feedback::ship($request);
+
+        $this->assertSame(0, Entry::query()->count());
+        $this->assertNull($request->refresh()->entry_id);
+        $this->assertSame('shipped', $request->status);
+        Event::assertNotDispatched(EntryDrafted::class);
+    }
+
     public function test_shipping_drafts_a_linked_changelog_entry(): void
     {
+        config(['feedback.shipping.draft_changelog' => true]);
         Event::fake([EntryDrafted::class]);
         $ada = $this->user();
         $request = Feedback::post($ada, 'CSV [export]', 'Let me export **invoices** to CSV.');
@@ -66,7 +85,7 @@ class ShippingTest extends TestCase
 
     public function test_an_unknown_label_is_left_off(): void
     {
-        config(['feedback.shipping.label' => 'nope']);
+        config(['feedback.shipping.draft_changelog' => true, 'feedback.shipping.label' => 'nope']);
         Feedback::ship(Feedback::post($this->user(), 'Dark mode'));
 
         $this->assertSame([], Entry::query()->sole()->labels);
@@ -74,6 +93,7 @@ class ShippingTest extends TestCase
 
     public function test_by_default_voters_hear_right_away_and_only_once(): void
     {
+        config(['feedback.shipping.draft_changelog' => true]);
         $ada = $this->user();
         $tom = $this->user('Tom Reyes');
         $request = Feedback::post($ada, 'Dark mode');
@@ -93,7 +113,7 @@ class ShippingTest extends TestCase
 
     public function test_voters_can_hear_when_the_entry_is_published_instead(): void
     {
-        config(['feedback.shipping.notify' => 'published']);
+        config(['feedback.shipping.notify' => 'published', 'feedback.shipping.draft_changelog' => true]);
         $ada = $this->user();
         $tom = $this->user('Tom Reyes');
         $request = Feedback::post($ada, 'Dark mode');
@@ -130,6 +150,7 @@ class ShippingTest extends TestCase
 
     public function test_the_manage_screen_drafts_and_says_so(): void
     {
+        config(['feedback.shipping.draft_changelog' => true]);
         Notification::fake();
         $this->managers('Maya Okafor');
         $maya = $this->user('Maya Okafor');

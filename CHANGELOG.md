@@ -6,6 +6,13 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.1.1] - Unreleased
+
+### Changed
+
+- Shipping a request no longer drafts a changelog entry unless you turn it on: `shipping.draft_changelog` (`FEEDBACK_DRAFT_CHANGELOG`) now defaults to `false`. Set it to `true` for 1.1.0's behaviour. Configs published in 1.1.0 keep `true` until edited. `Feedback::draftEntry()` still drafts on request.
+- README: shorter and simpler. A Quick start, a short list of what you get, and each optional feature with how to switch it on; the detailed docs, the configuration reference and upgrading notes follow.
+
 ## [1.1.0] - 2026-12-03
 
 ### Added
@@ -44,5 +51,6 @@ First release.
 - Ruvelo house style UI: light and dark, scoped styles, themable through CSS variables.
 
 [Unreleased]: https://github.com/Ruvelo/laravel-feedback/compare/v1.1.0...HEAD
+[1.1.1]: https://github.com/Ruvelo/laravel-feedback/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/Ruvelo/laravel-feedback/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/Ruvelo/laravel-feedback/releases/tag/v1.0.0

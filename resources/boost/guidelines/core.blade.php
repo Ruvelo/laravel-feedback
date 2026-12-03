@@ -52,7 +52,7 @@ Feedback::comment($request, $user, 'Me **too**');
 Feedback::changeStatus($request, 'planned', 'Starting in March.', by: $admin);  // notifies author and voters
 Feedback::merge($duplicate, into: $request, by: $admin);                       // votes carry over
 $entry = Feedback::publish('Dark mode is here', $markdown, ['new'], requests: [$request]); // ships linked requests
-Feedback::ship($request, by: $admin);   // no entry given: drafts a linked changelog entry (shipping.draft_changelog)
+Feedback::ship($request, by: $admin);   // no entry given: drafts a linked changelog entry only if shipping.draft_changelog is on (off by default)
 Feedback::similar('dark theme');               // for "did you mean" lists
 Feedback::unreadCount($user);                  // changelog entries since the user last looked
 </code-snippet>

@@ -223,11 +223,12 @@ return [
     | Shipping
     |--------------------------------------------------------------------------
     |
-    | Marking a request shipped without picking a changelog entry drafts one
-    | for it (`draft_changelog`): titled after the request, prefilled with
-    | what was asked and a link back, tagged with `label`, and linked, so
-    | publishing it later links the request from the changelog. Nothing is
-    | drafted while the changelog section is off.
+    | Off by default. With `draft_changelog` on (FEEDBACK_DRAFT_CHANGELOG),
+    | marking a request shipped without picking a changelog entry drafts one
+    | for it: titled after the request, prefilled with what was asked and a
+    | link back, tagged with `label`, and linked, so publishing it later
+    | links the request from the changelog. Nothing is drafted while the
+    | changelog section is off.
     |
     | `notify` is when voters hear "Shipped": 'shipped' (as soon as you mark
     | it) or 'published' (once its changelog entry is live, so the
@@ -237,7 +238,7 @@ return [
     */
 
     'shipping' => [
-        'draft_changelog' => (bool) env('FEEDBACK_DRAFT_CHANGELOG', true),
+        'draft_changelog' => (bool) env('FEEDBACK_DRAFT_CHANGELOG', false),
         'label' => 'new',
         'notify' => env('FEEDBACK_SHIPPED_NOTIFY', 'shipped'),
     ],

@@ -19,15 +19,49 @@
 
 # Laravel Feedback
 
-**A feedback board, public roadmap and changelog that mount into any Laravel app.** Your users ask for things and vote, you plan and build, and when it ships they're told, in their inbox and by email. The loop that Canny, Featurebase and Beamer sell as a subscription, as one free package that lives in your own app and database.
+A feedback board, public roadmap and changelog for your Laravel app, in your own database.
+
+## Quick start
 
 ```
 composer require ruvelo/laravel-feedback
 php artisan migrate
 ```
 
-Open `/feedback`. Define a `feedback-manage` gate to let your team in, and drop `<x-feedback::whats-new />` into your app's header. Or click around the [live demo](https://ruvelo.github.io/laravel-feedback/) first.
+Then open `/feedback`. To let your team manage requests, define one gate, for example in your `AppServiceProvider`:
 
+```php
+use Illuminate\Support\Facades\Gate;
+
+Gate::define('feedback-manage', fn ($user) => $user->is_admin);
+```
+
+That's it. Signed-in users can post requests, vote and comment; guests can read. Managers get a **Manage** button and the admin area at `/feedback/manage`. Want a look first? Click around the [live demo](https://ruvelo.github.io/laravel-feedback/).
+
+## What you get
+
+- A board where people post requests and vote, with categories, tags, search and sorting.
+- Similar requests shown while someone types, and merging for the duplicates that slip through.
+- Statuses (Under review, Planned, In progress, Shipped, Closed) with public notes.
+- A public roadmap, straight from the board.
+- A changelog with labels, cover images, scheduling, and RSS and Atom feeds.
+- A "What's new" widget for your app's header.
+- Authors and voters are notified when a request changes status.
+- Safe by default, works without JavaScript, light and dark.
+
+## Optional features
+
+### Changelog drafts when you ship
+
+Marking a request shipped can draft a changelog entry for it, prefilled and linked, ready for you to edit and publish. Off by default: set `FEEDBACK_DRAFT_CHANGELOG=true`. [Details](#shipped--changelog--voters).
+
+### Inbox and richer comments
+
+With [ruvelo/laravel-inbox](https://github.com/Ruvelo/laravel-inbox) installed, status changes show up in its bell and inbox; with [ruvelo/laravel-comments](https://github.com/Ruvelo/laravel-comments), requests get its threads (reactions, mentions, moderation). Nothing to switch on: install the package. [Details](#integrations).
+
+### JSON API for apps
+
+The board and changelog over JSON, for SPAs and mobile apps. Off by default: set `FEEDBACK_API=true`. [Details](#json-api).
 ## A quick tour
 
 <img src="art/screenshot-board.png" alt="The feedback board: requests with vote buttons, status chips and comment counts, filters by status, category and tag, and Top, New and Trending sorting">
@@ -77,7 +111,9 @@ Open `/feedback`. Define a `feedback-manage` gate to let your team in, and drop 
   </tr>
 </table>
 
-## Features
+<a id="features"></a>
+
+## Full feature list
 
 - **Feedback board**: requests with a title and Markdown description, one vote per person (enforced by a unique index), categories and tags, filters, search, and top, new and trending sorts. Pin what matters.
 - **Similar requests** as you type a title, and **merging** that carries votes and comments over.
@@ -86,7 +122,7 @@ Open `/feedback`. Define a `feedback-manage` gate to let your team in, and drop 
 - **Public roadmap**: your planned, in-progress and shipped requests as columns.
 - **Changelog**: Markdown entries with labels, cover images, drafts and scheduling, linked requests, RSS and Atom feeds.
 - **"What's new" widget**: an unread badge per user (a last-seen time; a cookie for guests) and a dropdown of recent entries.
-- **Shipped → changelog → voters, in one step**: marking a request shipped drafts a changelog entry for it (titled, prefilled with what was asked and a link back, and linked), and its voters get a notification, right away or once the entry is published, your choice.
+- **Shipped → changelog → voters, in one step**: marking a request shipped can draft a changelog entry for it (titled, prefilled with what was asked and a link back, and linked; off until you set `FEEDBACK_DRAFT_CHANGELOG=true`), and its voters get a notification, right away or once the entry is published, your choice.
 - **Notifications** for authors and voters when a request changes status or ships, through any Laravel channels. They show up in [ruvelo/laravel-inbox](https://github.com/Ruvelo/laravel-inbox) with no setup, and respect its per-person preferences.
 - **Admin area**: an approval queue (optional), status changes with public notes, merging, editing, categories and tags, the changelog editor and stats.
 - **Safe by default**: everything escaped, raw HTML in Markdown escaped, `javascript:` links dropped, images in user posts turned into links. Rate limits and a honeypot on every public write. Guests trying to write go to your `login` route, or get a 403: never a 500.
@@ -94,14 +130,9 @@ Open `/feedback`. Define a `feedback-manage` gate to let your team in, and drop 
 - **For developers**: a typed PHP API, events for every change, typed exceptions, factories, a JSON API, and [Laravel Boost](https://laravel.com/docs/boost) guidelines.
 - **Ruvelo house style**: scoped styles that never leak into your app, themable with CSS variables, or rendered inside your own layout.
 
-## Requirements
+<a id="getting-started"></a>
 
-- PHP 8.3+
-- Laravel 12 or 13
-- Any database Laravel supports (tested on SQLite)
-- Optional: [`ruvelo/laravel-inbox`](https://github.com/Ruvelo/laravel-inbox) ^1.0 for an in-app inbox and bell, and [`ruvelo/laravel-comments`](https://github.com/Ruvelo/laravel-comments) ^1.1 for richer comments (see [Integrations](#integrations))
-
-## Getting started
+## Setting it up
 
 **1. Install and migrate**, as above. The board is at `/feedback`, the roadmap at `/feedback/roadmap` and the changelog at `/feedback/changelog`.
 
@@ -140,54 +171,6 @@ It brings its own styles and script, once per page. Options: `:limit="3"`, `labe
 
 Define a gate with the same name to decide yourself, e.g. `Gate::define('feedback-post', fn ($user) => $user->hasVerifiedEmail())`. Comments can be deleted by their author or a manager.
 
-## Configuration
-
-Publish the config file to change the defaults:
-
-```
-php artisan vendor:publish --tag=feedback-config
-```
-
-| Key | Default | |
-|---|---|---|
-| `name` | `APP_NAME` (`FEEDBACK_NAME`) | Shown in the header, titles and feeds |
-| `sections.board` / `.roadmap` / `.changelog` | `true` | Switch a section off: its routes and tab go away |
-| `path` | `feedback` (`FEEDBACK_PATH`) | URL prefix for everything |
-| `domain` | `null` | Serve it on another (sub)domain |
-| `middleware` | `['web']` | Every route. Add `auth` to make the whole portal private |
-| `manage_middleware` | `[]` | Added to the admin area, on top of the gate |
-| `routes` | `true` | Set to `false` to register routes yourself (copy `routes/web.php`) |
-| `layout` / `section` | `null` / `content` | Your layout view, and the section the pages fill. `null` uses the package's page |
-| `app.label` / `app.url` | `null` | A link back to your app in the header |
-| `statuses` | five built-in | Key ⇒ `label` and `color` (`accent`, `lilac`, `success`, `warning`, `danger`, `neutral`, or a hex colour). Keep the built-in keys; add your own |
-| `open_statuses` | under review, planned, in progress | The board's default filter |
-| `locked_statuses` | shipped, closed | No new votes in these |
-| `board.sort` | `top` | Default sort: `top`, `new` or `trending` |
-| `board.trending_days` | `14` | What "trending" counts |
-| `board.per_page` | `20` | Requests per page |
-| `board.require_approval` | `false` | Hold new requests for a manager |
-| `board.similar` | `5` | How many similar requests to suggest |
-| `roadmap.statuses` / `.limit` | planned, in progress, shipped / `20` | The roadmap's columns and their length |
-| `changelog.labels` | New, Improved, Fixed | Key ⇒ `label` and `color` |
-| `changelog.per_page` / `.feed` | `10` / `20` | Entries per page and in the feeds |
-| `widget.limit` / `.fresh_days` | `5` / `30` | Entries in the dropdown; what counts as new for someone who never looked |
-| `comments.driver` | `auto` (`FEEDBACK_COMMENTS`) | `builtin`, `ruvelo` (ruvelo/laravel-comments), `auto` (ruvelo when installed), or `null` for none |
-| `notifications.enabled` | `true` (`FEEDBACK_NOTIFICATIONS`) | Tell authors and voters about status changes |
-| `notifications.channels` | `['database', 'mail']` | Any Laravel channels |
-| `notifications.statuses` | `null` | Only notify for these statuses; `null` for all |
-| `shipping.draft_changelog` | `true` (`FEEDBACK_DRAFT_CHANGELOG`) | Shipping a request with no changelog entry drafts one for it, linked. Never while the changelog section is off |
-| `shipping.label` | `new` | The changelog label the drafted entry gets (a key of `changelog.labels`; an unknown key means none) |
-| `shipping.notify` | `shipped` (`FEEDBACK_SHIPPED_NOTIFY`) | When voters hear "Shipped": `shipped` (as soon as you mark it) or `published` (once its changelog entry is live, linking to it) |
-| `rate_limits.requests` / `.comments` / `.votes` | `5` / `10` / `60` | Per user per minute, through the routes. `null` turns one off |
-| `honeypot` | `website` | Hidden field name; posts that fill it are dropped. `null` turns it off |
-| `max_length.title` / `.body` / `.comment` | `160` / `10000` / `5000` | Characters |
-| `name_attribute` | `name` | The user attribute shown as a name |
-| `api.enabled` | `false` (`FEEDBACK_API`) | Turn on the JSON API |
-| `api.prefix` / `.middleware` / `.write_middleware` | `api/feedback` / `['api']` / `['auth:sanctum']` | Where it lives and how writes authenticate |
-| `markdown.extensions` / `.options` | `[]` | Extra CommonMark extensions and options. `html_input` and `allow_unsafe_links` can't be loosened |
-| `table_prefix` | `feedback_` | Tables: requests, votes, comments, status_changes, categories, tags, request_tag, entries, seen |
-| `run_migrations` | `true` | Set to `false` if you publish and run the migration yourself (`--tag=feedback-migrations`) |
-
 ## Making it look like your app
 
 The pages and the widget are styled with CSS variables, scoped to `.fb` and `.fb-wn`. Override any of them:
@@ -204,7 +187,13 @@ For deeper changes, publish the views (`php artisan vendor:publish --tag=feedbac
 
 ### Shipped → changelog → voters
 
-Shipping closes the loop by itself:
+Drafting is off by default. Turn it on in `.env`:
+
+```
+FEEDBACK_DRAFT_CHANGELOG=true
+```
+
+Then shipping closes the loop by itself:
 
 1. **Mark a request shipped** (the manage panel, `Feedback::ship($request)`, or the JSON API) without picking an entry, and a **draft changelog entry** is created for it: titled after the request, labelled `new`, prefilled with what was asked and a link back to the request with its vote count, and linked to it. Edit it under **Manage › Changelog** and publish when you're ready. Pick an existing entry instead and it's linked as before; nothing is drafted for a request that already has one.
 2. **Voters and the author get a `RequestStatusChanged` notification.** By default right away (`shipping.notify` = `shipped`): the notification links to the request while its entry is still a draft, or to the entry if it is already published. With `shipping.notify` = `published` they hear when the entry goes live, and the notification links straight to it; a request shipped with no entry at all is still announced right away. Nobody is told twice, nobody hears about their own change.
@@ -212,7 +201,7 @@ Shipping closes the loop by itself:
 ```php
 use Ruvelo\Feedback\Feedback;
 
-Feedback::ship($request, by: $admin);          // drafts and links an entry, tells voters
+Feedback::ship($request, by: $admin);          // with drafting on: drafts and links an entry; tells voters
 $entry = $request->entry;                      // the draft
 Feedback::saveEntry($entry, ['body' => $notes, 'published_at' => now()]);   // goes live
 
@@ -220,7 +209,7 @@ Feedback::ship($request, $entry);              // or link one you already wrote
 Feedback::draftEntry($request);                // just draft the entry, no status change
 ```
 
-Turn drafting off with `FEEDBACK_DRAFT_CHANGELOG=false`. Listen for `EntryDrafted` to, say, ping the team in Slack.
+With drafting off (the default), shipping a request without an entry just changes its status and tells voters; `Feedback::draftEntry()` still drafts one when you ask. Listen for `EntryDrafted` to, say, ping the team in Slack.
 
 ### Feedback → inbox
 
@@ -267,7 +256,7 @@ Feedback::unvote($request, $other);
 Feedback::toggleVote($request, $other);      // whether they're voting now
 Feedback::comment($request, $user, 'Me too', parent: $comment);
 Feedback::changeStatus($request, 'planned', 'Starting in March.', by: $admin);   // notifies, unless notify: false
-Feedback::ship($request, $entry, by: $admin);   // without $entry, drafts one (shipping.draft_changelog)
+Feedback::ship($request, $entry, by: $admin);   // without $entry, drafts one if shipping.draft_changelog is on
 Feedback::draftEntry($request);              // a linked draft entry, prefilled from the request
 Feedback::merge($duplicate, into: $request, by: $admin);
 Feedback::pin($request);
@@ -378,18 +367,81 @@ Entry::factory()->labels('new', 'fixed')->create();
 Entry::factory()->draft()->create();
 ```
 
-## Upgrading
-
-**To 1.1 (unreleased).** No migration and no code changes. Two behaviours are new, both configurable:
-
-- Shipping a request with no changelog entry now **drafts one** for it. Drafts are never public, but they appear in Manage › Changelog. Set `FEEDBACK_DRAFT_CHANGELOG=false` (or `shipping.draft_changelog`) to keep the old behaviour.
-- The notification's payload gains `icon` and `entry_id`. Existing keys are unchanged.
-
-If you published the config, add the `shipping` block from the package's `config/feedback.php`; the defaults apply without it. If you published the views, `partials/manage-panel.blade.php` gained the "Draft a new changelog entry" hint.
-
 ## Using an AI coding agent?
 
 The package ships [Laravel Boost](https://laravel.com/docs/boost) guidelines in `resources/boost/guidelines/core.blade.php`. With Boost installed (`composer require laravel/boost --dev`), run `php artisan boost:install` and pick `ruvelo/laravel-feedback` from the third-party packages (or `php artisan boost:update --discover` if Boost is already set up). Your agent then knows how to define the gates, add the widget, use the PHP and JSON APIs, and what not to do.
+
+## Requirements
+
+- PHP 8.3+
+- Laravel 12 or 13
+- Any database Laravel supports (tested on SQLite)
+- Optional: [`ruvelo/laravel-inbox`](https://github.com/Ruvelo/laravel-inbox) ^1.0 for an in-app inbox and bell, and [`ruvelo/laravel-comments`](https://github.com/Ruvelo/laravel-comments) ^1.1 for richer comments (see [Integrations](#integrations))
+
+<a id="configuration"></a>
+
+## Configuration reference
+
+Publish the config file to change the defaults:
+
+```
+php artisan vendor:publish --tag=feedback-config
+```
+
+| Key | Default | |
+|---|---|---|
+| `name` | `APP_NAME` (`FEEDBACK_NAME`) | Shown in the header, titles and feeds |
+| `sections.board` / `.roadmap` / `.changelog` | `true` | Switch a section off: its routes and tab go away |
+| `path` | `feedback` (`FEEDBACK_PATH`) | URL prefix for everything |
+| `domain` | `null` | Serve it on another (sub)domain |
+| `middleware` | `['web']` | Every route. Add `auth` to make the whole portal private |
+| `manage_middleware` | `[]` | Added to the admin area, on top of the gate |
+| `routes` | `true` | Set to `false` to register routes yourself (copy `routes/web.php`) |
+| `layout` / `section` | `null` / `content` | Your layout view, and the section the pages fill. `null` uses the package's page |
+| `app.label` / `app.url` | `null` | A link back to your app in the header |
+| `statuses` | five built-in | Key ⇒ `label` and `color` (`accent`, `lilac`, `success`, `warning`, `danger`, `neutral`, or a hex colour). Keep the built-in keys; add your own |
+| `open_statuses` | under review, planned, in progress | The board's default filter |
+| `locked_statuses` | shipped, closed | No new votes in these |
+| `board.sort` | `top` | Default sort: `top`, `new` or `trending` |
+| `board.trending_days` | `14` | What "trending" counts |
+| `board.per_page` | `20` | Requests per page |
+| `board.require_approval` | `false` | Hold new requests for a manager |
+| `board.similar` | `5` | How many similar requests to suggest |
+| `roadmap.statuses` / `.limit` | planned, in progress, shipped / `20` | The roadmap's columns and their length |
+| `changelog.labels` | New, Improved, Fixed | Key ⇒ `label` and `color` |
+| `changelog.per_page` / `.feed` | `10` / `20` | Entries per page and in the feeds |
+| `widget.limit` / `.fresh_days` | `5` / `30` | Entries in the dropdown; what counts as new for someone who never looked |
+| `comments.driver` | `auto` (`FEEDBACK_COMMENTS`) | `builtin`, `ruvelo` (ruvelo/laravel-comments), `auto` (ruvelo when installed), or `null` for none |
+| `notifications.enabled` | `true` (`FEEDBACK_NOTIFICATIONS`) | Tell authors and voters about status changes |
+| `notifications.channels` | `['database', 'mail']` | Any Laravel channels |
+| `notifications.statuses` | `null` | Only notify for these statuses; `null` for all |
+| `shipping.draft_changelog` | `false` (`FEEDBACK_DRAFT_CHANGELOG`) | Shipping a request with no changelog entry drafts one for it, linked. Never while the changelog section is off |
+| `shipping.label` | `new` | The changelog label the drafted entry gets (a key of `changelog.labels`; an unknown key means none) |
+| `shipping.notify` | `shipped` (`FEEDBACK_SHIPPED_NOTIFY`) | When voters hear "Shipped": `shipped` (as soon as you mark it) or `published` (once its changelog entry is live, linking to it) |
+| `rate_limits.requests` / `.comments` / `.votes` | `5` / `10` / `60` | Per user per minute, through the routes. `null` turns one off |
+| `honeypot` | `website` | Hidden field name; posts that fill it are dropped. `null` turns it off |
+| `max_length.title` / `.body` / `.comment` | `160` / `10000` / `5000` | Characters |
+| `name_attribute` | `name` | The user attribute shown as a name |
+| `api.enabled` | `false` (`FEEDBACK_API`) | Turn on the JSON API |
+| `api.prefix` / `.middleware` / `.write_middleware` | `api/feedback` / `['api']` / `['auth:sanctum']` | Where it lives and how writes authenticate |
+| `markdown.extensions` / `.options` | `[]` | Extra CommonMark extensions and options. `html_input` and `allow_unsafe_links` can't be loosened |
+| `table_prefix` | `feedback_` | Tables: requests, votes, comments, status_changes, categories, tags, request_tag, entries, seen |
+| `run_migrations` | `true` | Set to `false` if you publish and run the migration yourself (`--tag=feedback-migrations`) |
+
+## Upgrading
+
+### From 1.1.0 to 1.1.1
+
+Shipping no longer drafts a changelog entry unless you ask for it. To keep 1.1.0's behaviour, set `FEEDBACK_DRAFT_CHANGELOG=true` (or `shipping.draft_changelog` to `true`). If you published the config in 1.1.0, its `shipping.draft_changelog` line still defaults to `true`, so nothing changes for you until you edit it.
+
+### From 1.0 to 1.1
+
+No migration and no code changes. Two behaviours are new, both configurable:
+
+- Shipping a request with no changelog entry can **draft one** for it (from 1.1.1, only with `FEEDBACK_DRAFT_CHANGELOG=true`). Drafts are never public, but they appear in Manage › Changelog.
+- The notification's payload gains `icon` and `entry_id`. Existing keys are unchanged.
+
+If you published the config, add the `shipping` block from the package's `config/feedback.php`; the defaults apply without it. If you published the views, `partials/manage-panel.blade.php` gained the "Draft a new changelog entry" hint (shown only while drafting is on).
 
 ## Contributing
 
