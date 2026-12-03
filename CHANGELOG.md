@@ -6,7 +6,7 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
-## [1.1.1] - Unreleased
+## [1.1.1] - 2026-12-03
 
 ### Changed
 
@@ -50,7 +50,7 @@ First release.
 - Laravel Boost guidelines in `resources/boost/guidelines/core.blade.php`.
 - Ruvelo house style UI: light and dark, scoped styles, themable through CSS variables.
 
-[Unreleased]: https://github.com/Ruvelo/laravel-feedback/compare/v1.1.0...HEAD
+[Unreleased]: https://github.com/Ruvelo/laravel-feedback/compare/v1.1.1...HEAD
 [1.1.1]: https://github.com/Ruvelo/laravel-feedback/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/Ruvelo/laravel-feedback/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/Ruvelo/laravel-feedback/releases/tag/v1.0.0
