@@ -19,7 +19,7 @@
         </select>
         @error('status') <p class="fb-error">{{ $message }}</p> @enderror
 
-        @php($draftsEntry = config('feedback.shipping.draft_changelog', true) && \Ruvelo\Feedback\Feedback::enabled('changelog') && $feature->entry_id === null)
+        @php($draftsEntry = config('feedback.shipping.draft_changelog', false) && \Ruvelo\Feedback\Feedback::enabled('changelog') && $feature->entry_id === null)
         @if ($entries->isNotEmpty())
             <div data-feedback-entry-field>
                 <label for="fb-entry">Shipped in <span class="fb-muted">(when shipped)</span></label>

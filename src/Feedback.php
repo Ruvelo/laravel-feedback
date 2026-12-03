@@ -328,7 +328,7 @@ final class Feedback
     /**
      * Mark a request as shipped, linked to the changelog entry that
      * announces it. Without an entry (and none linked yet), a draft entry
-     * is written for it, unless `shipping.draft_changelog` is off.
+     * is written for it when `shipping.draft_changelog` is on (off by default).
      *
      * Voters hear about it right away, or, with `shipping.notify` set to
      * 'published', once its changelog entry is live.
@@ -388,7 +388,7 @@ final class Feedback
 
     private static function draftsChangelog(): bool
     {
-        return (bool) config('feedback.shipping.draft_changelog', true) && self::enabled('changelog');
+        return (bool) config('feedback.shipping.draft_changelog', false) && self::enabled('changelog');
     }
 
     private static function notifiesOnPublish(): bool
