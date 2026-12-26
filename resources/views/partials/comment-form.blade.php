@@ -7,16 +7,16 @@
     @if (config('feedback.honeypot'))
         <div class="fb-honey" aria-hidden="true"><input type="text" name="{{ config('feedback.honeypot') }}" tabindex="-1" autocomplete="off"></div>
     @endif
-    @include('feedback::partials.avatar', ['name' => \Ruvelo\Feedback\Support\People::name(auth()->user() instanceof \Illuminate\Database\Eloquent\Model ? auth()->user() : null, 'You')])
+    @include('feedback::partials.avatar', ['name' => \Ruvelo\Feedback\Support\People::name(auth()->user() instanceof \Illuminate\Database\Eloquent\Model ? auth()->user() : null, __('feedback::feedback.comments.you'))])
     <div>
-        <label class="fb-sr" for="{{ $id }}">{{ $parent ? 'Reply to '.$parent->authorName() : 'Add a comment' }}</label>
-        <textarea id="{{ $id }}" name="body" required maxlength="{{ (int) config('feedback.max_length.comment', 5000) }}" placeholder="{{ $parent ? 'Write a reply…' : 'Add a use case, an example, or a question…' }}">{{ (string) old('parent_id') === (string) ($parent?->id ?? '') ? old('body') : '' }}</textarea>
+        <label class="fb-sr" for="{{ $id }}">{{ $parent ? __('feedback::feedback.comments.reply_to', ['name' => $parent->authorName()]) : __('feedback::feedback.comments.add') }}</label>
+        <textarea id="{{ $id }}" name="body" required maxlength="{{ (int) config('feedback.max_length.comment', 5000) }}" placeholder="{{ $parent ? __('feedback::feedback.comments.reply_placeholder') : __('feedback::feedback.comments.placeholder') }}">{{ (string) old('parent_id') === (string) ($parent?->id ?? '') ? old('body') : '' }}</textarea>
         @if ((string) old('parent_id') === (string) ($parent?->id ?? ''))
             @error('body') <p class="fb-error">{{ $message }}</p> @enderror
         @endif
         <div class="fb-row">
-            <span class="fb-hint" style="margin: 0">Markdown works.</span>
-            <button type="submit" class="fb-btn--small">{{ $parent ? 'Post reply' : 'Post comment' }}</button>
+            <span class="fb-hint" style="margin: 0">{{ __('feedback::feedback.comments.markdown') }}</span>
+            <button type="submit" class="fb-btn--small">{{ $parent ? __('feedback::feedback.comments.post_reply') : __('feedback::feedback.comments.post') }}</button>
         </div>
     </div>
 </form>

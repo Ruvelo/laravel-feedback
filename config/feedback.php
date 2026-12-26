@@ -270,6 +270,23 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Pruning
+    |--------------------------------------------------------------------------
+    |
+    | With `board.require_approval` on, requests nobody approved can pile up.
+    | Set `after_days` to delete those still waiting after that many days
+    | (with their votes and comments) when `model:prune` runs. Schedule:
+    | `php artisan model:prune --model="Ruvelo\Feedback\Models\FeatureRequest"`.
+    | null (the default) never deletes anything.
+    |
+    */
+
+    'prune' => [
+        'after_days' => null,
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | People
     |--------------------------------------------------------------------------
     |

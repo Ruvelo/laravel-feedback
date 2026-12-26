@@ -23,13 +23,16 @@ class WhatsNew extends Component
 {
     public readonly int $limit;
 
+    public readonly string $label;
+
     public function __construct(
         ?int $limit = null,
         public readonly ?Model $user = null,
-        public readonly string $label = 'What’s new',
+        ?string $label = null,
         public readonly bool $open = false,
     ) {
         $this->limit = max(1, $limit ?? (int) config('feedback.widget.limit', 5));
+        $this->label = $label ?? __('feedback::feedback.widget.label');
     }
 
     public function shouldRender(): bool

@@ -6,6 +6,20 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-26
+
+### Fixed
+
+- On PostgreSQL, board search and "Similar requests" were case-sensitive ("dark" didn't find "Dark mode"); they now use `ilike` there, matching SQLite, MySQL and MariaDB.
+- On PostgreSQL, filtering the changelog (and the JSON API's changelog) by label failed, because `like` doesn't work on a `json` column. It now uses `whereJsonContains` on every database.
+
+### Added
+
+- Translations: every string on the public pages, the "What's new" widget, the flash messages and the status e-mails reads from `lang/en/feedback.php` (`__('feedback::feedback.…')`). Publish with `--tag=feedback-lang`. English output is unchanged. `<x-feedback::whats-new>`'s `label` defaults to the translated "What’s new".
+- Content Security Policy: inline `<style>` and `<script>` tags carry the Vite nonce when one is set, and no view uses inline `onsubmit` or `onchange` handlers any more (`data-feedback-confirm`, `data-feedback-autosubmit`).
+- Opt-in pruning of requests left waiting for approval: set `prune.after_days` and schedule `model:prune --model="Ruvelo\Feedback\Models\FeatureRequest"`. Off by default.
+- CI: PHP 8.5, a weekly run, and the suite on MySQL 8.4, MariaDB 11 and PostgreSQL 17.
+
 ## [1.1.1] - 2026-12-03
 
 ### Changed
@@ -50,7 +64,8 @@ First release.
 - Laravel Boost guidelines in `resources/boost/guidelines/core.blade.php`.
 - Ruvelo house style UI: light and dark, scoped styles, themable through CSS variables.
 
-[Unreleased]: https://github.com/Ruvelo/laravel-feedback/compare/v1.1.1...HEAD
+[Unreleased]: https://github.com/Ruvelo/laravel-feedback/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/Ruvelo/laravel-feedback/compare/v1.1.1...v1.2.0
 [1.1.1]: https://github.com/Ruvelo/laravel-feedback/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/Ruvelo/laravel-feedback/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/Ruvelo/laravel-feedback/releases/tag/v1.0.0

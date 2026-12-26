@@ -23,7 +23,7 @@
                         <button type="submit" class="fb-btn--quiet fb-btn--small">Save</button>
                     </form>
                     <span class="fb-chip fb-chip--quiet">{{ $category->requests_count }}</span>
-                    <form method="post" action="{{ route('feedback.manage.categories.destroy', $category) }}" onsubmit="return confirm('Delete this category? Its requests keep their votes and lose the category.')">
+                    <form method="post" action="{{ route('feedback.manage.categories.destroy', $category) }}" data-feedback-confirm="Delete this category? Its requests keep their votes and lose the category.">
                         @csrf
                         @method('delete')
                         <button type="submit" class="fb-link fb-link--danger">Delete</button>
@@ -52,7 +52,7 @@
                         <button type="submit" class="fb-btn--quiet fb-btn--small">Save</button>
                     </form>
                     <span class="fb-chip fb-chip--quiet">{{ $tag->requests_count }}</span>
-                    <form method="post" action="{{ route('feedback.manage.tags.destroy', $tag) }}" onsubmit="return confirm('Delete this tag from every request?')">
+                    <form method="post" action="{{ route('feedback.manage.tags.destroy', $tag) }}" data-feedback-confirm="Delete this tag from every request?">
                         @csrf
                         @method('delete')
                         <button type="submit" class="fb-link fb-link--danger">Delete</button>

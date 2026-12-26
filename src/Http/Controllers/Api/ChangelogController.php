@@ -24,7 +24,7 @@ class ChangelogController extends Controller
         return EntryResource::collection(
             Feedback::changelog()
                 ->with('requests')
-                ->when(is_string($label) && isset(Palette::changelogLabels()[$label]), fn ($query) => $query->where('labels', 'like', '%"'.$label.'"%'))
+                ->when(is_string($label) && isset(Palette::changelogLabels()[$label]), fn ($query) => $query->whereJsonContains('labels', $label))
                 ->paginate(min(100, max(1, $request->integer('per_page', (int) config('feedback.changelog.per_page', 10)))))
                 ->withQueryString()
         );

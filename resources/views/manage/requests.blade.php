@@ -16,7 +16,7 @@
         <label class="fb-sr" for="fb-manage-q">Search</label>
         <input id="fb-manage-q" type="search" name="q" value="{{ $q }}" placeholder="Search titles and descriptions…">
         <label class="fb-sr" for="fb-manage-status">Status</label>
-        <select id="fb-manage-status" name="status" onchange="this.form.submit()">
+        <select id="fb-manage-status" name="status" data-feedback-autosubmit>
             <option value="">Any status</option>
             @foreach (\Ruvelo\Feedback\Support\Palette::statuses() as $key => $label)
                 <option value="{{ $key }}" @selected($status === $key)>{{ $label }}</option>
@@ -64,7 +64,7 @@
                                             @csrf
                                             <button type="submit" class="fb-btn--small">Approve</button>
                                         </form>
-                                        <form method="post" action="{{ route('feedback.manage.requests.destroy', $feature) }}" onsubmit="return confirm('Reject and delete this request?')">
+                                        <form method="post" action="{{ route('feedback.manage.requests.destroy', $feature) }}" data-feedback-confirm="Reject and delete this request?">
                                             @csrf
                                             @method('delete')
                                             <button type="submit" class="fb-btn--danger fb-btn--small">Reject</button>

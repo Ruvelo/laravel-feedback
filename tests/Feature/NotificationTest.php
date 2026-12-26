@@ -124,6 +124,10 @@ class NotificationTest extends TestCase
 
     public function test_the_database_channel_is_skipped_without_a_notifications_table(): void
     {
+        if (! $this->transactionalDdl()) {
+            $this->markTestSkipped('Dropping a table here would outlast the test.');
+        }
+
         Schema::drop('notifications');
         RequestStatusChanged::flush();
         $ada = $this->user();

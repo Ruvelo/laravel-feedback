@@ -1,4 +1,4 @@
-<style>
+<style @if (\Illuminate\Support\Facades\Vite::cspNonce()) nonce="{{ \Illuminate\Support\Facades\Vite::cspNonce() }}" @endif>
     /* Ruvelo house style, scoped to .fb so it can't leak into a host layout.
        Override any --feedback-* variable on .fb to re-theme. */
     @include('feedback::partials.tokens', ['scope' => '.fb'])

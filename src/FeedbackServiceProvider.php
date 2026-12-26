@@ -30,6 +30,7 @@ class FeedbackServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->loadViewsFrom(__DIR__.'/../resources/views', 'feedback');
+        $this->loadTranslationsFrom(__DIR__.'/../lang', 'feedback');
 
         // <x-feedback::whats-new />
         Blade::componentNamespace('Ruvelo\\Feedback\\View\\Components', 'feedback');
@@ -68,6 +69,10 @@ class FeedbackServiceProvider extends ServiceProvider
             $this->publishes([
                 __DIR__.'/../resources/views' => resource_path('views/vendor/feedback'),
             ], 'feedback-views');
+
+            $this->publishes([
+                __DIR__.'/../lang' => $this->app->langPath('vendor/feedback'),
+            ], 'feedback-lang');
 
             $this->publishesMigrations([
                 __DIR__.'/../database/migrations' => database_path('migrations'),

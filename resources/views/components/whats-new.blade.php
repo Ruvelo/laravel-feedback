@@ -1,5 +1,5 @@
 @once
-<style>
+<style @if (\Illuminate\Support\Facades\Vite::cspNonce()) nonce="{{ \Illuminate\Support\Facades\Vite::cspNonce() }}" @endif>
     @include('feedback::partials.tokens', ['scope' => '.fb-wn'])
     .fb-wn { position: relative; display: inline-flex; font: 400 15px/1.5 var(--feedback-sans); color: var(--feedback-ink); -webkit-font-smoothing: antialiased; }
     .fb-wn *, .fb-wn *::before, .fb-wn *::after { box-sizing: border-box; }
@@ -42,7 +42,7 @@
      data-seen-url="{{ route('feedback.changelog.seen') }}"
      data-csrf="{{ csrf_token() }}">
     <a class="fb-wn-button" href="{{ route('feedback.changelog') }}" data-fb-wn-toggle aria-controls="{{ $id }}" @if ($open) aria-expanded="true" @endif
-       aria-label="{{ $label }}{{ $unread > 0 ? ', '.$unread.' new '.\Illuminate\Support\Str::plural('update', $unread) : '' }}">
+       aria-label="{{ $label }}{{ $unread > 0 ? ', '.trans_choice('feedback::feedback.widget.unread', $unread) : '' }}">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21"/><path d="M12 7.5 13.5 10.5 16.5 12 13.5 13.5 12 16.5 10.5 13.5 7.5 12 10.5 10.5Z"/></svg>
         <span>{{ $label }}</span>
         <span class="fb-wn-badge" data-fb-wn-badge aria-hidden="true" @if ($unread === 0) hidden @endif>{{ $unread > 9 ? '9+' : $unread }}</span>
@@ -51,17 +51,17 @@
     <div class="fb-wn-panel" id="{{ $id }}" data-fb-wn-panel role="region" aria-labelledby="{{ $id }}-title" tabindex="-1" @unless ($open) hidden @endunless>
         <div class="fb-wn-head">
             <h2 id="{{ $id }}-title">{{ $label }}</h2>
-            <a class="fb-wn-link" href="{{ route('feedback.changelog') }}">See all</a>
+            <a class="fb-wn-link" href="{{ route('feedback.changelog') }}">{{ __('feedback::feedback.widget.see_all') }}</a>
         </div>
         @if ($entries->isEmpty())
-            <p class="fb-wn-empty">No updates yet. New features and fixes will show up here.</p>
+            <p class="fb-wn-empty">{{ __('feedback::feedback.widget.empty') }}</p>
         @else
             <ul class="fb-wn-list">
                 @foreach ($entries as $entry)
                     @php($fresh = $entry->published_at !== null && $entry->published_at->greaterThan($since))
                     <li>
                         <a class="fb-wn-item {{ $fresh ? 'is-new' : '' }}" href="{{ $entry->url() }}">
-                            @if ($fresh)<span class="fb-wn-dot"></span><span class="fb-wn-sr" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">New: </span>@endif
+                            @if ($fresh)<span class="fb-wn-dot"></span><span class="fb-wn-sr" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">{{ __('feedback::feedback.widget.new') }}</span>@endif
                             <span class="fb-wn-top">
                                 @foreach ($entry->labelKeys() as $key)
                                     @php($tone = \Ruvelo\Feedback\Support\Palette::labelChip($key))
@@ -77,13 +77,13 @@
             </ul>
         @endif
         <div class="fb-wn-foot">
-            <a class="fb-wn-link" href="{{ route('feedback.changelog') }}">Read the full changelog</a>
+            <a class="fb-wn-link" href="{{ route('feedback.changelog') }}">{{ __('feedback::feedback.widget.read_all') }}</a>
         </div>
     </div>
 </div>
 
 @once
-<script>
+<script @if (\Illuminate\Support\Facades\Vite::cspNonce()) nonce="{{ \Illuminate\Support\Facades\Vite::cspNonce() }}" @endif>
 (() => {
     const init = (root) => {
         if (root.dataset.fbWnReady) return;

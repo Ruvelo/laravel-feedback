@@ -187,7 +187,6 @@ class ShippingTest extends TestCase
 
     public function test_inbox_preferences_are_respected_when_the_inbox_is_installed(): void
     {
-        (require __DIR__.'/../../vendor/ruvelo/laravel-inbox/database/migrations/2026_10_08_000000_create_inbox_preferences_table.php')->up();
         Inbox::preferences([RequestStatusChanged::class => ['label' => 'Requests you voted for', 'channels' => ['mail', 'database']]]);
 
         try {

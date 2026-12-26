@@ -82,7 +82,7 @@
     </form>
 
     @if ($entry->exists)
-        <form method="post" action="{{ route('feedback.manage.entries.destroy', $entry) }}" onsubmit="return confirm('Delete this update? Requests it shipped stay shipped.')" class="fb-row" style="margin-top: 3rem">
+        <form method="post" action="{{ route('feedback.manage.entries.destroy', $entry) }}" data-feedback-confirm="Delete this update? Requests it shipped stay shipped." class="fb-row" style="margin-top: 3rem">
             @csrf
             @method('delete')
             <button type="submit" class="fb-btn--danger">Delete update</button>
