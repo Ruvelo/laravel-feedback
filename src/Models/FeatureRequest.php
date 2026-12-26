@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Prunable;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -56,6 +57,8 @@ class FeatureRequest extends Model
 {
     /** @use HasFactory<FeatureRequestFactory> */
     use HasFactory;
+
+    use Prunable;
 
     protected $guarded = ['id'];
 
@@ -198,16 +201,57 @@ class FeatureRequest extends Model
     }
 
     /**
+     * Requests still waiting for approval after `feedback.prune.after_days`
+     * days, for `model:prune`. Nothing while that's null (the default).
+     *
+     * @return Builder<static>
+     */
+    public function prunable(): Builder
+    {
+        $days = config('feedback.prune.after_days');
+
+        if (! is_numeric($days) || (int) $days < 1) {
+            return static::query()->whereRaw('1 = 0');
+        }
+
+        return static::query()->whereNull('approved_at')->whereNull('merged_into_id')
+            ->where('created_at', '<', Carbon::now()->subDays((int) $days));
+    }
+
+    /**
+     * Prune the way managers delete: votes, comments and history go too.
+     */
+    public function prune(): bool
+    {
+        Feedback::delete($this);
+
+        return true;
+    }
+
+    /**
      * Every word in the title or description.
      *
      * @param  Builder<static>  $query
      */
     public function scopeMatching(Builder $query, string $text): void
     {
+        $operator = self::likeOperator();
+
         foreach (Text::words($text) as $word) {
             $like = '%'.str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $word).'%';
-            $query->where(fn (Builder $query) => $query->where('title', 'like', $like)->orWhere('body', 'like', $like));
+            $query->where(fn (Builder $query) => $query->where('title', $operator, $like)->orWhere('body', $operator, $like));
         }
+    }
+
+    /**
+     * Case-insensitive everywhere: PostgreSQL's like is case-sensitive, so
+     * it gets ilike.
+     *
+     * @internal
+     */
+    public static function likeOperator(): string
+    {
+        return (new self)->getConnection()->getDriverName() === 'pgsql' ? 'ilike' : 'like';
     }
 
     /**

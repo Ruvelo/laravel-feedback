@@ -1,15 +1,38 @@
-<script>
+@php
+    $feedbackText = [
+        'add' => __('feedback::feedback.vote.add'),
+        'remove' => __('feedback::feedback.vote.remove'),
+        'one' => trans_choice('feedback::feedback.vote.count', 1, ['count' => ':count']),
+        'many' => trans_choice('feedback::feedback.vote.count', 2, ['count' => ':count']),
+    ];
+@endphp
+<script @if (\Illuminate\Support\Facades\Vite::cspNonce()) nonce="{{ \Illuminate\Support\Facades\Vite::cspNonce() }}" @endif>
     // Progressive enhancement only: every feature here also works as a
     // plain link or form without JavaScript.
     (() => {
         const root = document.getElementById('feedback');
         if (!root || root.dataset.enhanced) return;
         root.dataset.enhanced = '1';
+        const text = @json($feedbackText);
 
         // A static demo answers instead of the server (see demo/).
         const demo = window.FeedbackDemo || null;
         const csrf = root.querySelector('input[name=_token]')?.value || '';
-        const plural = (n, word) => n.toLocaleString() + ' ' + word + (n === 1 ? '' : 's');
+        const votesText = (n) => (n === 1 ? text.one : text.many).replace(':count', n.toLocaleString());
+        const fill = (template, title, votes) => template.replace(/:title|:votes/g, (key) => (key === ':title' ? title : votesText(votes)));
+
+        // Ask before a destructive form posts, and post a filter as soon as
+        // it changes (no inline handlers, so a strict CSP works).
+        root.addEventListener('submit', (event) => {
+            const form = event.target.closest('form[data-feedback-confirm]');
+            if (form && !confirm(form.dataset.feedbackConfirm)) {
+                event.preventDefault();
+                event.stopImmediatePropagation();
+            }
+        });
+        root.addEventListener('change', (event) => {
+            if (event.target.matches('[data-feedback-autosubmit]')) event.target.form?.submit();
+        });
 
         // Votes without a reload.
         root.addEventListener('submit', async (event) => {
@@ -20,12 +43,12 @@
             const input = form.querySelector('input[name=vote]');
             const wanted = input.value === '1';
             const count = button.querySelector('[data-feedback-count]');
-            const title = (button.getAttribute('aria-label') || '').replace(/^(Remove your vote for|Vote for) /, '').replace(/, [\d,.\s]+votes?$/, '');
+            const title = form.dataset.feedbackTitle || '';
             const paint = (voted, votes) => {
                 button.setAttribute('aria-pressed', voted ? 'true' : 'false');
                 input.value = voted ? '0' : '1';
                 count.textContent = votes.toLocaleString();
-                button.setAttribute('aria-label', (voted ? 'Remove your vote for ' : 'Vote for ') + title + ', ' + plural(votes, 'vote'));
+                button.setAttribute('aria-label', fill(voted ? text.remove : text.add, title, votes));
             };
             const before = Number(count.textContent.replace(/\D/g, '')) || 0;
             paint(wanted, Math.max(0, before + (wanted ? 1 : -1)));

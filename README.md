@@ -21,6 +21,8 @@
 
 A feedback board, public roadmap and changelog for your Laravel app, in your own database.
 
+Built to [the Ruvelo Five](https://ruvelo.github.io/#five): compact, correct, clear, complete, customisable.
+
 ## Quick start
 
 ```
@@ -182,6 +184,25 @@ The pages and the widget are styled with CSS variables, scoped to `.fb` and `.fb
 To render the portal inside your app's chrome, set `layout` to your layout view: the pages fill its `content` section (or whichever you name in `section`) and push their meta tags to a `feedback-head` stack if your layout has one.
 
 For deeper changes, publish the views (`php artisan vendor:publish --tag=feedback-views`). They land in `resources/views/vendor/feedback`: the board, request, roadmap and changelog pages, the admin area in `manage/`, the widget in `components/whats-new.blade.php`, and the `partials/` they're built from.
+
+**Translations.** Every string on the public pages (board, request, roadmap, changelog), the "What's new" widget, the flash messages and the status e-mails comes from `lang/en/feedback.php`, read with `__('feedback::feedback.…')`. Publish it and copy `en` to your locale:
+
+```
+php artisan vendor:publish --tag=feedback-lang
+```
+
+The files land in `lang/vendor/feedback/{locale}/feedback.php`. Status and changelog label names stay in the config (`statuses`, `changelog.labels`), so set those per app. The admin area (Manage), the JSON API and exception messages are still English only.
+
+**Content Security Policy.** The inline `<style>` and `<script>` tags carry Laravel's Vite nonce (`Vite::useCspNonce()`) when you set one, and there are no inline event handlers: confirmations use `data-feedback-confirm` and the status filter `data-feedback-autosubmit`. A few elements still carry `style` attributes, so a policy with `style-src` needs `'unsafe-inline'` for attributes (`style-src-attr`).
+
+**Pruning.** With `board.require_approval` on, requests nobody approved can pile up. Set `prune.after_days` and schedule the prune command, and those still waiting after that many days are deleted with their votes and comments:
+
+```php
+// routes/console.php
+Schedule::command('model:prune', ['--model' => [\Ruvelo\Feedback\Models\FeatureRequest::class]])->daily();
+```
+
+It's off (`null`) by default, and never touches approved requests.
 
 ## Integrations
 
@@ -375,7 +396,7 @@ The package ships [Laravel Boost](https://laravel.com/docs/boost) guidelines in 
 
 - PHP 8.3+
 - Laravel 12 or 13
-- Any database Laravel supports (tested on SQLite)
+- Any database Laravel supports (CI runs the suite on SQLite, MySQL 8.4, MariaDB 11 and PostgreSQL 17)
 - Optional: [`ruvelo/laravel-inbox`](https://github.com/Ruvelo/laravel-inbox) ^1.0 for an in-app inbox and bell, and [`ruvelo/laravel-comments`](https://github.com/Ruvelo/laravel-comments) ^1.1 for richer comments (see [Integrations](#integrations))
 
 <a id="configuration"></a>
@@ -421,6 +442,7 @@ php artisan vendor:publish --tag=feedback-config
 | `rate_limits.requests` / `.comments` / `.votes` | `5` / `10` / `60` | Per user per minute, through the routes. `null` turns one off |
 | `honeypot` | `website` | Hidden field name; posts that fill it are dropped. `null` turns it off |
 | `max_length.title` / `.body` / `.comment` | `160` / `10000` / `5000` | Characters |
+| `prune.after_days` | `null` | Delete requests still waiting for approval after this many days, when `model:prune` runs. `null` never deletes |
 | `name_attribute` | `name` | The user attribute shown as a name |
 | `api.enabled` | `false` (`FEEDBACK_API`) | Turn on the JSON API |
 | `api.prefix` / `.middleware` / `.write_middleware` | `api/feedback` / `['api']` / `['auth:sanctum']` | Where it lives and how writes authenticate |
@@ -429,6 +451,10 @@ php artisan vendor:publish --tag=feedback-config
 | `run_migrations` | `true` | Set to `false` if you publish and run the migration yourself (`--tag=feedback-migrations`) |
 
 ## Upgrading
+
+### From 1.1 to 1.2
+
+Nothing to change. English pages read the same. If you published the views, re-publish them (or copy the changes) to get translations and the CSP nonce; old copies keep working, except that the vote button's live label needs the new `data-feedback-title` attribute on the vote form (`partials/vote.blade.php`). Search and "Similar requests" now ignore case on PostgreSQL, and the changelog's label filter works there.
 
 ### From 1.1.0 to 1.1.1
 

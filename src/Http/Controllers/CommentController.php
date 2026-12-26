@@ -24,8 +24,8 @@ class CommentController extends Controller
 
         if ($this->caughtInHoneypot($request)) {
             return $request->expectsJson()
-                ? response()->json(['message' => 'Comment posted.'], 202)
-                : redirect()->to($feature->url().'#comments')->with('feedback.status', 'Comment posted.');
+                ? response()->json(['message' => __('feedback::feedback.comments.posted')], 202)
+                : redirect()->to($feature->url().'#comments')->with('feedback.status', __('feedback::feedback.comments.posted'));
         }
 
         Feedback::authorize('feedback-comment', $request->user(), $feature);
@@ -42,7 +42,7 @@ class CommentController extends Controller
             return (new CommentResource($comment->load('author')))->response()->setStatusCode(201);
         }
 
-        return redirect()->to($feature->url().'#comment-'.$comment->id)->with('feedback.status', 'Comment posted.');
+        return redirect()->to($feature->url().'#comment-'.$comment->id)->with('feedback.status', __('feedback::feedback.comments.posted'));
     }
 
     public function destroy(Request $request, Comment $comment): RedirectResponse|JsonResponse
@@ -57,6 +57,6 @@ class CommentController extends Controller
             return response()->json(['deleted' => true]);
         }
 
-        return redirect()->to($comment->request->url().'#comments')->with('feedback.status', 'Comment deleted.');
+        return redirect()->to($comment->request->url().'#comments')->with('feedback.status', __('feedback::feedback.comments.deleted'));
     }
 }

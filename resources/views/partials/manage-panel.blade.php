@@ -56,7 +56,7 @@
         </div>
 
         @if ($mergeTargets->isNotEmpty())
-            <form method="post" action="{{ route('feedback.manage.requests.merge', $feature) }}" onsubmit="return confirm('Merge this request into the one you picked? Its votes and comments move there, and this page will redirect.')">
+            <form method="post" action="{{ route('feedback.manage.requests.merge', $feature) }}" data-feedback-confirm="Merge this request into the one you picked? Its votes and comments move there, and this page will redirect.">
                 @csrf
                 <label for="fb-merge">Merge into</label>
                 <select id="fb-merge" name="into" required>
@@ -71,7 +71,7 @@
             </form>
         @endif
 
-        <form method="post" action="{{ route('feedback.manage.requests.destroy', $feature) }}" onsubmit="return confirm('Delete this request, its votes and comments? This can’t be undone.')" class="fb-row">
+        <form method="post" action="{{ route('feedback.manage.requests.destroy', $feature) }}" data-feedback-confirm="Delete this request, its votes and comments? This can’t be undone." class="fb-row">
             @csrf
             @method('delete')
             <button type="submit" class="fb-btn--danger fb-btn--small">Delete request</button>

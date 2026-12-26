@@ -25,7 +25,7 @@ class ChangelogController extends Controller
 
         $entries = Feedback::changelog()
             ->with(['requests' => fn ($query) => $query->orderByDesc('votes_count')])
-            ->when($label !== null, fn ($query) => $query->where('labels', 'like', '%"'.$label.'"%'))
+            ->when($label !== null, fn ($query) => $query->whereJsonContains('labels', $label))
             ->paginate(max(1, (int) config('feedback.changelog.per_page', 10)))
             ->withQueryString();
 

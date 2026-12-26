@@ -789,8 +789,10 @@ final class Feedback
 
         $candidates = FeatureRequest::query()->listed()
             ->where(function (Builder $query) use ($words): void {
+                $operator = FeatureRequest::likeOperator();
+
                 foreach ($words as $word) {
-                    $query->orWhere('title', 'like', '%'.str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $word).'%');
+                    $query->orWhere('title', $operator, '%'.str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $word).'%');
                 }
             })
             ->withVoted($viewer)

@@ -224,8 +224,8 @@ class ChangelogTest extends TestCase
 
         // Styles and script come once per page.
         $twice = Blade::render('<x-feedback::whats-new /><x-feedback::whats-new />');
-        $this->assertSame(1, substr_count($twice, '<style>'));
-        $this->assertSame(1, substr_count($twice, '<script>'));
+        $this->assertSame(1, substr_count($twice, '<style'));
+        $this->assertSame(1, substr_count($twice, '<script'));
     }
 
     public function test_the_widget_is_quiet_with_no_entries_and_absent_without_a_changelog(): void

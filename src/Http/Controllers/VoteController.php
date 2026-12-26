@@ -34,6 +34,6 @@ class VoteController extends Controller
             return response()->json(['voted' => $wanted, 'votes' => $feature->votes_count]);
         }
 
-        return back(fallback: $feature->url())->with('feedback.status', $wanted ? 'Thanks for your vote.' : 'Your vote was taken back.');
+        return back(fallback: $feature->url())->with('feedback.status', $wanted ? __('feedback::feedback.vote.thanks') : __('feedback::feedback.vote.taken_back'));
     }
 }

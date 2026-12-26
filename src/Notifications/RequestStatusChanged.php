@@ -108,34 +108,34 @@ class RequestStatusChanged extends Notification implements ShouldQueue
             ->subject($this->title())
             ->line($this->body($notifiable));
 
-        return $mail->action($this->to === 'shipped' && $this->entryUrl() !== null ? 'See what’s new' : 'View the request', $this->url());
+        return $mail->action($this->to === 'shipped' && $this->entryUrl() !== null ? __('feedback::feedback.notification.see_whats_new') : __('feedback::feedback.notification.view'), $this->url());
     }
 
     public function title(): string
     {
-        $title = '“'.$this->request->title.'”';
+        $title = $this->request->title;
 
         return match ($this->to) {
-            'shipped' => 'Shipped: '.$this->request->title,
-            'closed' => $title.' was closed',
-            default => $title.' is now '.mb_strtolower(Palette::statusLabel($this->to)),
+            'shipped' => __('feedback::feedback.notification.shipped_title', ['title' => $title]),
+            'closed' => __('feedback::feedback.notification.closed_title', ['title' => $title]),
+            default => __('feedback::feedback.notification.moved_title', ['title' => $title, 'status' => mb_strtolower(Palette::statusLabel($this->to))]),
         };
     }
 
     protected function body(object $notifiable): string
     {
         $why = $notifiable instanceof Model && $this->request->isAuthoredBy($notifiable)
-            ? 'You asked for this.'
-            : 'You voted for this.';
+            ? __('feedback::feedback.notification.you_asked')
+            : __('feedback::feedback.notification.you_voted');
 
         if ($this->note !== null && trim($this->note) !== '') {
             return Text::excerpt($this->note, 300).' '.$why;
         }
 
         return match ($this->to) {
-            'shipped' => 'It’s live. '.$why,
-            'closed' => 'It’s not something we’ll build for now. '.$why,
-            default => 'It moved to '.Palette::statusLabel($this->to).'. '.$why,
+            'shipped' => __('feedback::feedback.notification.shipped', ['why' => $why]),
+            'closed' => __('feedback::feedback.notification.closed', ['why' => $why]),
+            default => __('feedback::feedback.notification.moved', ['why' => $why, 'status' => Palette::statusLabel($this->to)]),
         };
     }
 

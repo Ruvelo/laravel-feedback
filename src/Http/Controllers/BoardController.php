@@ -58,8 +58,8 @@ class BoardController extends Controller
 
         if ($this->caughtInHoneypot($request)) {
             return $request->expectsJson()
-                ? response()->json(['message' => 'Thanks! Your request was posted.'], 202)
-                : redirect()->route('feedback.home')->with('feedback.status', 'Thanks! Your request was posted.');
+                ? response()->json(['message' => __('feedback::feedback.create.posted')], 202)
+                : redirect()->route('feedback.home')->with('feedback.status', __('feedback::feedback.create.posted'));
         }
 
         Feedback::authorize('feedback-post', $request->user());
@@ -78,8 +78,8 @@ class BoardController extends Controller
         );
 
         $message = $feature->isApproved()
-            ? 'Thanks! Your request is on the board, with your vote.'
-            : 'Thanks! Your request will appear once the team has looked at it.';
+            ? __('feedback::feedback.create.on_the_board')
+            : __('feedback::feedback.create.awaiting');
 
         if ($request->expectsJson()) {
             return (new RequestResource($feature->load(['category', 'tags', 'author'])))
@@ -99,7 +99,7 @@ class BoardController extends Controller
 
         if ($feature->isMerged() && $feature->mergedInto !== null) {
             return redirect()->to($feature->mergedInto->url(), 301)
-                ->with('feedback.status', '“'.$feature->title.'” was merged into this request, with its votes.');
+                ->with('feedback.status', __('feedback::feedback.create.merged', ['title' => $feature->title]));
         }
 
         abort_unless($feature->isApproved() || $manager || $feature->isAuthoredBy($viewer), 404);

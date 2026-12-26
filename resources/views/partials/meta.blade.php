@@ -8,5 +8,5 @@
     <meta name="robots" content="@yield('robots')">
 @endif
 @if (\Ruvelo\Feedback\Feedback::enabled('changelog') && Route::has('feedback.changelog.atom'))
-    <link rel="alternate" type="application/atom+xml" title="{{ config('feedback.name') }} changelog" href="{{ route('feedback.changelog.atom') }}">
+    <link rel="alternate" type="application/atom+xml" title="{{ __('feedback::feedback.nav.feed_title', ['name' => config('feedback.name')]) }}" href="{{ route('feedback.changelog.atom') }}">
 @endif

@@ -5,7 +5,7 @@
         <div class="fb-comment-head">
             <strong>{{ $comment->authorName() }}</strong>
             @if ($comment->official)
-                <span class="fb-chip fb-chip--team">Team</span>
+                <span class="fb-chip fb-chip--team">{{ __('feedback::feedback.comments.team') }}</span>
             @endif
             <a href="#comment-{{ $comment->id }}" style="color: inherit"><time datetime="{{ $comment->created_at->toIso8601String() }}" title="{{ $comment->created_at->toDayDateTimeString() }}">{{ $comment->created_at->diffForHumans() }}</time></a>
         </div>
@@ -13,13 +13,13 @@
         @if ($viewer !== null)
             <div class="fb-comment-tools">
                 @if ($comment->parent_id === null && Route::has('feedback.comments.store') && ! $feature->isMerged())
-                    <a href="{{ $feature->url() }}?reply={{ $comment->id }}#reply-{{ $comment->id }}" data-feedback-reply="{{ $comment->id }}">Reply</a>
+                    <a href="{{ $feature->url() }}?reply={{ $comment->id }}#reply-{{ $comment->id }}" data-feedback-reply="{{ $comment->id }}">{{ __('feedback::feedback.comments.reply') }}</a>
                 @endif
                 @if (Route::has('feedback.comments.destroy') && ($comment->isAuthoredBy($viewer) || $canManage))
-                    <form method="post" action="{{ route('feedback.comments.destroy', $comment) }}" onsubmit="return confirm('Delete this comment{{ $comment->parent_id === null ? ' and its replies' : '' }}?')">
+                    <form method="post" action="{{ route('feedback.comments.destroy', $comment) }}" data-feedback-confirm="{{ $comment->parent_id === null ? __('feedback::feedback.comments.confirm_delete_thread') : __('feedback::feedback.comments.confirm_delete') }}">
                         @csrf
                         @method('delete')
-                        <button type="submit" class="fb-link fb-link--danger">Delete</button>
+                        <button type="submit" class="fb-link fb-link--danger">{{ __('feedback::feedback.comments.delete') }}</button>
                     </form>
                 @endif
             </div>
