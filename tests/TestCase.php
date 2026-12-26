@@ -8,6 +8,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Orchestra\Testbench\TestCase as Orchestra;
+use Ruvelo\Comments\CommentsServiceProvider;
 use Ruvelo\Feedback\FeedbackServiceProvider;
 use Ruvelo\Feedback\Markdown\Renderer;
 use Ruvelo\Feedback\Notifications\RequestStatusChanged;
@@ -71,10 +72,13 @@ abstract class TestCase extends Orchestra
         $this->app->afterResolving('migrator', function ($migrator): void {
             $migrator->path(__DIR__.'/Fixtures/migrations');
 
-            // laravel-inbox's tables too, so its integration tests find them
-            // on databases that are migrated once for the whole suite.
-            if (class_exists(InboxServiceProvider::class)) {
-                $migrator->path(dirname((string) (new \ReflectionClass(InboxServiceProvider::class))->getFileName(), 2).'/database/migrations');
+            // laravel-inbox's and laravel-comments' tables too, so their
+            // integration tests find them on databases that are migrated
+            // once for the whole suite.
+            foreach ([InboxServiceProvider::class, CommentsServiceProvider::class] as $provider) {
+                if (class_exists($provider)) {
+                    $migrator->path(dirname((string) (new \ReflectionClass($provider))->getFileName(), 2).'/database/migrations');
+                }
             }
         });
     }
