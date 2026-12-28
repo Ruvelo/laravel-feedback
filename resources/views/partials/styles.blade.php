@@ -1,7 +1,39 @@
 <style @if (\Illuminate\Support\Facades\Vite::cspNonce()) nonce="{{ \Illuminate\Support\Facades\Vite::cspNonce() }}" @endif>
+@if ($embedded ?? false)
+    /* Inside your layout: your site's colours through the --ruvelo-* variables, the rest worked out from them. */
+    :where(.ruvelo-feedback) {
+        --feedback-bg: var(--ruvelo-bg, #ffffff);
+        --feedback-ink: var(--ruvelo-ink, #16162a);
+        --feedback-line: var(--ruvelo-line, color-mix(in srgb, var(--feedback-ink) 12%, var(--feedback-bg)));
+        --feedback-accent: var(--ruvelo-accent, #3d4eff);
+        --feedback-on-accent: var(--ruvelo-on-accent, #ffffff);
+        --feedback-subtle: color-mix(in srgb, var(--feedback-ink) 3%, var(--feedback-bg));
+        --feedback-muted: color-mix(in srgb, var(--feedback-ink) 6%, var(--feedback-bg));
+        --feedback-text-2: var(--ruvelo-muted, color-mix(in srgb, var(--feedback-ink) 72%, var(--feedback-bg)));
+        --feedback-text-3: color-mix(in srgb, var(--feedback-text-2) 75%, var(--feedback-bg));
+        --feedback-accent-2: var(--ruvelo-accent-2, var(--feedback-accent));
+        --feedback-accent-ink: color-mix(in srgb, var(--feedback-accent) 80%, var(--feedback-ink));
+        --feedback-accent-soft: color-mix(in srgb, var(--feedback-accent) 12%, var(--feedback-bg));
+        --feedback-lilac: color-mix(in srgb, #6b4fd8 85%, var(--feedback-ink));
+        --feedback-lilac-soft: color-mix(in srgb, #6b4fd8 12%, var(--feedback-bg));
+        --feedback-danger: #e5384f;
+        --feedback-danger-ink: color-mix(in srgb, #e5384f 80%, var(--feedback-ink));
+        --feedback-danger-soft: color-mix(in srgb, #e5384f 14%, var(--feedback-bg));
+        --feedback-success: color-mix(in srgb, #1fa463 75%, var(--feedback-ink));
+        --feedback-success-soft: color-mix(in srgb, #1fa463 14%, var(--feedback-bg));
+        --feedback-warning: color-mix(in srgb, #e08a00 75%, var(--feedback-ink));
+        --feedback-warning-soft: color-mix(in srgb, #e08a00 14%, var(--feedback-bg));
+        --feedback-radius: var(--ruvelo-radius, 8px);
+        --feedback-radius-lg: calc(var(--feedback-radius) * 1.75);
+        --feedback-sans: var(--ruvelo-font, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji");
+        --feedback-mono: var(--ruvelo-mono, ui-monospace, "SF Mono", "Cascadia Code", Menlo, Consolas, monospace);
+    }
+    @include('feedback::partials.tones', ['scope' => '.fb'])
+@else
     /* Ruvelo house style, scoped to .fb so it can't leak into a host layout.
        Override any --feedback-* variable on .fb to re-theme. */
     @include('feedback::partials.tokens', ['scope' => '.fb'])
+@endif
     .fb { background: var(--feedback-bg); color: var(--feedback-ink); font: 15px/1.6 var(--feedback-sans); -webkit-font-smoothing: antialiased; }
     .fb *, .fb *::before, .fb *::after { box-sizing: border-box; }
     .fb a { color: var(--feedback-accent); text-decoration: none; }
@@ -72,7 +104,7 @@
     .fb-list { list-style: none; margin: 0; padding: 0; display: grid; gap: .75rem; }
     .fb-card { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 1rem; padding: 1rem 1.1rem; border: 1px solid var(--feedback-line); border-radius: var(--feedback-radius-lg); background: var(--feedback-bg); transition: border-color .15s, background .15s; }
     .fb-card:hover { border-color: color-mix(in srgb, var(--feedback-accent) 45%, var(--feedback-line)); }
-    .fb-card.is-pinned { background: linear-gradient(160deg, var(--feedback-accent-soft), var(--feedback-bg) 55%); }
+    .fb-card.fb-is-pinned { background: linear-gradient(160deg, var(--feedback-accent-soft), var(--feedback-bg) 55%); }
     .fb-card-title { font-size: 1rem; font-weight: 600; letter-spacing: -.01em; margin: 0; line-height: 1.35; overflow-wrap: anywhere; }
     .fb .fb-card-title a { color: var(--feedback-ink); }
     .fb .fb-card-title a:hover { color: var(--feedback-accent); text-decoration: none; }
@@ -92,9 +124,9 @@
     .fb .fb-vote-btn:active { transform: scale(.96); }
     .fb .fb-vote-btn[aria-pressed=true] { background: var(--feedback-accent); border-color: var(--feedback-accent); color: var(--feedback-on-accent); box-shadow: 0 6px 16px -8px color-mix(in srgb, var(--feedback-accent) 70%, transparent); }
     .fb .fb-vote-btn[aria-pressed=true] svg { color: var(--feedback-on-accent); }
-    .fb .fb-vote-btn.is-locked { cursor: default; background: var(--feedback-subtle); }
-    .fb .fb-vote-btn.is-locked:hover { border-color: var(--feedback-line); color: var(--feedback-ink); }
-    .fb .fb-vote-btn.is-locked:hover svg { transform: none; color: var(--feedback-text-3); }
+    .fb .fb-vote-btn.fb-is-locked { cursor: default; background: var(--feedback-subtle); }
+    .fb .fb-vote-btn.fb-is-locked:hover { border-color: var(--feedback-line); color: var(--feedback-ink); }
+    .fb .fb-vote-btn.fb-is-locked:hover svg { transform: none; color: var(--feedback-text-3); }
     .fb .fb-vote-btn--big { width: 4.25rem; height: 4.5rem; font-size: 1.2rem; }
 
     /* Chips, avatars, buttons */
@@ -204,7 +236,7 @@
     .fb-comment-head { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem; font-size: .85rem; }
     .fb-comment-head strong { font-weight: 600; }
     .fb-comment-head time { color: var(--feedback-text-3); }
-    .fb-comment.is-official > div > .fb-prose { background: var(--feedback-accent-soft); padding: .6rem .85rem; border-radius: var(--feedback-radius); }
+    .fb-comment.fb-is-official > div > .fb-prose { background: var(--feedback-accent-soft); padding: .6rem .85rem; border-radius: var(--feedback-radius); }
     .fb-comment .fb-prose { font-size: .95rem; line-height: 1.65; margin-top: .3rem; }
     .fb-comment-tools { display: flex; gap: 1rem; margin-top: .4rem; }
     .fb-comment-tools form { display: inline; margin: 0; }
@@ -242,8 +274,8 @@
     .fb-rm-card .fb-meta { margin-top: .35rem; }
     .fb-rm-votes { display: grid; justify-items: center; min-width: 2.4rem; padding: .25rem .35rem; border-radius: 7px; background: var(--feedback-muted); font-size: .8rem; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.2; }
     .fb-rm-votes svg { width: .75rem; height: .75rem; color: var(--feedback-text-3); }
-    .fb-rm-votes.is-voted { background: var(--feedback-accent-soft); color: var(--feedback-accent-ink); }
-    .fb-rm-votes.is-voted svg { color: var(--feedback-accent); }
+    .fb-rm-votes.fb-is-voted { background: var(--feedback-accent-soft); color: var(--feedback-accent-ink); }
+    .fb-rm-votes.fb-is-voted svg { color: var(--feedback-accent); }
     .fb-column .fb-empty { padding: 1.5rem .75rem; font-size: .85rem; background: var(--feedback-bg); }
 
     /* Changelog */
@@ -283,7 +315,7 @@
     .fb-table th { text-align: left; font-weight: 500; color: var(--feedback-text-2); background: var(--feedback-subtle); font-size: .8rem; white-space: nowrap; }
     .fb-table th, .fb-table td { padding: .7rem .9rem; border-bottom: 1px solid var(--feedback-line); vertical-align: middle; }
     .fb-table tr:last-child td { border-bottom: 0; }
-    .fb-table td.num, .fb-table th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .fb-table td.fb-num, .fb-table th.fb-num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
     .fb-table tbody tr:hover { background: linear-gradient(90deg, var(--feedback-accent-soft), transparent 70%); }
     .fb-table a { font-weight: 500; }
     .fb-table form { display: inline; margin: 0; }
@@ -339,4 +371,9 @@
         .fb-toolbar .fb-seg { width: 100%; }
         .fb-toolbar .fb-seg a { flex: 1; text-align: center; }
     }
+@if ($embedded ?? false)
+    /* Under your header: nothing sticks to the very top. */
+    .ruvelo-feedback--embedded .fb-top { position: static; background: none; backdrop-filter: none; }
+    .ruvelo-feedback--embedded :is(.fb-side, .fb-log-date) { top: var(--ruvelo-sticky-top, 1rem); }
+@endif
 </style>

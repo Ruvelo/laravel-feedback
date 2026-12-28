@@ -1,4 +1,4 @@
-<li class="fb-card {{ $feature->isPinned() ? 'is-pinned' : '' }}" data-feedback-card data-id="{{ $feature->id }}" data-status="{{ $feature->status }}">
+<li class="fb-card {{ $feature->isPinned() ? 'fb-is-pinned' : '' }}" data-feedback-card data-id="{{ $feature->id }}" data-status="{{ $feature->status }}">
     @include('feedback::partials.vote', ['feature' => $feature, 'voted' => $feature->hasVoter(auth()->user() instanceof \Illuminate\Database\Eloquent\Model ? auth()->user() : null)])
     <div class="fb-card-body">
         <h2 class="fb-card-title"><a href="{{ $feature->url() }}">{{ $feature->title }}</a></h2>

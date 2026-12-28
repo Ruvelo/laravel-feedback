@@ -59,20 +59,26 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Layout
+    | Your layout
     |--------------------------------------------------------------------------
     |
-    | null uses the package's own page. Set a view name (e.g. 'layouts.app')
-    | to render inside your app's layout instead: the pages fill the
-    | `section` you name and push their <head> tags to a `feedback-head`
-    | stack if your layout has one. `app` adds a link back to your product
-    | in the header.
+    | By default the pages stand on their own. Name one of your layouts
+    | (e.g. `layouts.app`) and they sit inside that layout's `section`,
+    | under your header and above your footer. Their styles and <head>
+    | tags go in `head_section` if you name one, else the styles go at the
+    | top of the pages and the tags in a `feedback-head` stack if your
+    | layout has one. They take your colours from the --ruvelo-* CSS
+    | variables (see the README). The RUVELO_* settings are shared by
+    | every Ruvelo package with pages. `app` adds a link back to your
+    | product in the header.
     |
     */
 
-    'layout' => null,
-
-    'section' => 'content',
+    'layout' => [
+        'view' => env('FEEDBACK_LAYOUT', env('RUVELO_LAYOUT')),
+        'section' => env('FEEDBACK_SECTION', env('RUVELO_SECTION', 'content')),
+        'head_section' => env('FEEDBACK_HEAD_SECTION', env('RUVELO_HEAD_SECTION')),
+    ],
 
     'app' => [
         'label' => null,

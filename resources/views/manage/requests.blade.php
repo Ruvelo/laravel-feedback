@@ -40,9 +40,9 @@
                     <tr>
                         <th>Request</th>
                         <th>Status</th>
-                        <th class="num">Votes</th>
-                        <th class="num">Comments</th>
-                        <th class="num">Posted</th>
+                        <th class="fb-num">Votes</th>
+                        <th class="fb-num">Comments</th>
+                        <th class="fb-num">Posted</th>
                         <th><span class="fb-sr">Actions</span></th>
                     </tr>
                 </thead>
@@ -54,9 +54,9 @@
                                 <small>{{ $feature->authorName() }}@if ($feature->category) · {{ $feature->category->name }}@endif @if ($feature->isPinned()) · Pinned @endif</small>
                             </td>
                             <td>@include('feedback::partials.status', ['status' => $feature->status])</td>
-                            <td class="num">{{ number_format($feature->votes_count) }}</td>
-                            <td class="num">{{ number_format($feature->comments_count) }}</td>
-                            <td class="num" title="{{ $feature->created_at->toDayDateTimeString() }}">{{ $feature->created_at->diffForHumans(short: true) }}</td>
+                            <td class="fb-num">{{ number_format($feature->votes_count) }}</td>
+                            <td class="fb-num">{{ number_format($feature->comments_count) }}</td>
+                            <td class="fb-num" title="{{ $feature->created_at->toDayDateTimeString() }}">{{ $feature->created_at->diffForHumans(short: true) }}</td>
                             <td>
                                 <div class="fb-actions">
                                     @unless ($feature->isApproved())

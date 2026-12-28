@@ -1,5 +1,5 @@
 @php($viewer = auth()->user() instanceof \Illuminate\Database\Eloquent\Model ? auth()->user() : null)
-<li class="fb-comment {{ $comment->official ? 'is-official' : '' }}" id="comment-{{ $comment->id }}">
+<li class="fb-comment {{ $comment->official ? 'fb-is-official' : '' }}" id="comment-{{ $comment->id }}">
     @include('feedback::partials.avatar', ['name' => $comment->authorName()])
     <div>
         <div class="fb-comment-head">

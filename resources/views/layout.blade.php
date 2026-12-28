@@ -1,18 +1,29 @@
-<!doctype html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>@hasSection('title')@yield('title') · @endif{{ config('feedback.name') }}</title>
-    @include('feedback::partials.meta')
-    @include('feedback::partials.styles')
-    <style @if (\Illuminate\Support\Facades\Vite::cspNonce()) nonce="{{ \Illuminate\Support\Facades\Vite::cspNonce() }}" @endif>
-        body.fb { margin: 0; min-height: 100vh; }
-        body.fb::before { content: ""; position: fixed; inset: 0 0 auto; height: 3px; z-index: 40; background: linear-gradient(90deg, var(--feedback-accent), var(--feedback-accent-2)); }
-    </style>
-    @stack('feedback-head')
-</head>
-<body class="fb">
-    @include('feedback::partials.page')
-</body>
-</html>
+{{--
+    Every page extends this. Without a layout of yours (FEEDBACK_LAYOUT or
+    RUVELO_LAYOUT) the pages stand on their own; with one, they sit inside
+    that layout's `section`, under your header, in your colours.
+--}}
+@if ($feedbackLayout = config('feedback.layout.view'))
+    @if ($feedbackHead = config('feedback.layout.head_section'))
+        @section($feedbackHead)
+            {!! View::yieldContent($feedbackHead) !!}
+            @include('feedback::partials.meta')
+            @include('feedback::partials.styles', ['embedded' => true])
+            @stack('feedback-head')
+        @overwrite
+    @else
+        @push('feedback-head')
+            @include('feedback::partials.meta')
+        @endpush
+    @endif
+    {{-- The pages fill their own `feedback` section, so yours may be called `content` or anything else. --}}
+    @section(config('feedback.layout.section', 'content'))
+        <div class="ruvelo-feedback ruvelo-feedback--embedded fb">
+            @unless ($feedbackHead)
+                @include('feedback::partials.styles', ['embedded' => true])
+            @endunless
+            @include('feedback::partials.page')
+        </div>
+    @overwrite
+@endif
+@extends($feedbackLayout ?: 'feedback::standalone')

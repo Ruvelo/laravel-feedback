@@ -1048,14 +1048,15 @@ final class Feedback
     }
 
     /**
-     * The view every page extends: the package's own page, or a bridge into
-     * the host app's layout.
+     * The view every page extends. It puts the pages in your layout
+     * (feedback.layout.view) or on a page of their own. An older published
+     * config, where `layout` is a view name, keeps its old bridge.
      *
      * @internal
      */
     public static function layout(): string
     {
-        return config('feedback.layout') ? 'feedback::embedded' : 'feedback::layout';
+        return is_string(config('feedback.layout')) && config('feedback.layout') !== '' ? 'feedback::embedded' : 'feedback::layout';
     }
 
     /**

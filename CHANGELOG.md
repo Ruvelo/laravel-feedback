@@ -6,6 +6,15 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- The pages can sit inside your own layout, in your colours, with no views to publish: `FEEDBACK_LAYOUT` and `FEEDBACK_SECTION` (or the shared `RUVELO_LAYOUT` and `RUVELO_SECTION`) name your layout and its section, `FEEDBACK_HEAD_SECTION` puts the styles and meta tags in your `<head>`, and the `--ruvelo-*` CSS variables carry your colours, font and radius. An admin page your layout fails to render falls back to the package's own page. The "What's new" widget takes the same accent, font and radius. Without them nothing changes, and a published config with `layout` set to a view name keeps its old behaviour.
+
+### Changed
+
+- `layout` in the config is now a block (`view`, `section`, `head_section`) instead of the `layout` and `section` keys; the old keys still work in a published config.
+- The last unprefixed classes start with `fb-` (`fb-num`, `fb-is-pinned`, `fb-is-locked`, `fb-is-official`, `fb-is-voted`, `fb-is-new`), so your own styles for common names like `.num` or `.is-new` don't reach the pages or the widget. The package's own page also carries `ruvelo-feedback` on its `<body>`. Views you published keep working with the copy of `partials/styles.blade.php` published with them.
+
 ## [1.2.0] - 2026-12-26
 
 ### Fixed
