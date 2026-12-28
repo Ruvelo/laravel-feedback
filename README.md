@@ -474,7 +474,7 @@ php artisan vendor:publish --tag=feedback-config
 
 ## Upgrading
 
-### From 1.2 to the next release
+### From 1.2 to 1.3
 
 Nothing to change. If you published the config and set `layout` to a view name, it keeps working as before; to use `FEEDBACK_LAYOUT`, the `--ruvelo-*` colours and `head_section`, replace its `layout` and `section` lines with the new `layout` block. A few classes gained the `fb-` prefix (`fb-num`, `fb-is-pinned`, `fb-is-locked`, `fb-is-official`, `fb-is-voted`, `fb-is-new`); views you published keep working, as long as you published their `partials/styles.blade.php` with them.
 
