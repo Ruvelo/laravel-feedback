@@ -46,7 +46,7 @@
                             @foreach ($stats['top'] as $feature)
                                 <tr>
                                     <td><a href="{{ $feature->url() }}">{{ $feature->title }}</a><small>{{ $feature->statusLabel() }}</small></td>
-                                    <td class="num"><span class="fb-meter"><span style="width: {{ round($feature->votes_count / $maxTop * 100) }}%"></span></span>{{ number_format($feature->votes_count) }}</td>
+                                    <td class="fb-num"><span class="fb-meter"><span style="width: {{ round($feature->votes_count / $maxTop * 100) }}%"></span></span>{{ number_format($feature->votes_count) }}</td>
                                 </tr>
                             @endforeach
                         </tbody>
@@ -63,7 +63,7 @@
                         @foreach ($stats['statuses'] as $status => $total)
                             <tr>
                                 <td>@include('feedback::partials.status', ['status' => $status])</td>
-                                <td class="num">{{ number_format($total) }}</td>
+                                <td class="fb-num">{{ number_format($total) }}</td>
                             </tr>
                         @endforeach
                     </tbody>

@@ -21,8 +21,8 @@
                     <tr>
                         <th>Entry</th>
                         <th>State</th>
-                        <th class="num">Requests</th>
-                        <th class="num">Date</th>
+                        <th class="fb-num">Requests</th>
+                        <th class="fb-num">Date</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -41,8 +41,8 @@
                                     <span class="fb-chip fb-tone-warning">Draft</span>
                                 @endif
                             </td>
-                            <td class="num">{{ $entry->requests_count }}</td>
-                            <td class="num">{{ $entry->published_at?->toFormattedDateString() ?? '—' }}</td>
+                            <td class="fb-num">{{ $entry->requests_count }}</td>
+                            <td class="fb-num">{{ $entry->published_at?->toFormattedDateString() ?? '—' }}</td>
                         </tr>
                     @endforeach
                 </tbody>

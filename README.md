@@ -175,15 +175,37 @@ Define a gate with the same name to decide yourself, e.g. `Gate::define('feedbac
 
 ## Making it look like your app
 
-The pages and the widget are styled with CSS variables, scoped to `.fb` and `.fb-wn`. Override any of them:
+Two lines in `.env` put the pages inside your own layout, under your header and above your footer:
 
-```css
-.fb, .fb-wn { --feedback-accent: #0f766e; --feedback-accent-soft: #e6f4f1; --feedback-radius: 4px; --feedback-sans: Inter, sans-serif; }
+```
+FEEDBACK_LAYOUT=layouts.app
+FEEDBACK_SECTION=content
 ```
 
-To render the portal inside your app's chrome, set `layout` to your layout view: the pages fill its `content` section (or whichever you name in `section`) and push their meta tags to a `feedback-head` stack if your layout has one.
+`FEEDBACK_LAYOUT` is your Blade layout and `FEEDBACK_SECTION` the section it prints the pages in (`content` by default). The styles are printed at the top of the pages and the meta tags go to a `feedback-head` stack if your layout has one; set `FEEDBACK_HEAD_SECTION=head` to put both in your layout's `<head>` section instead. Page titles go in your layout's `title` section. If your layout fails to render an admin page, that page is shown on its own instead.
 
-For deeper changes, publish the views (`php artisan vendor:publish --tag=feedback-views`). They land in `resources/views/vendor/feedback`: the board, request, roadmap and changelog pages, the admin area in `manage/`, the widget in `components/whats-new.blade.php`, and the `partials/` they're built from.
+Then give it your colours, once, in your own CSS:
+
+```css
+:root {
+    --ruvelo-bg: var(--your-background);
+    --ruvelo-ink: var(--your-text);
+    --ruvelo-line: var(--your-borders);
+    --ruvelo-muted: var(--your-secondary-text);
+    --ruvelo-accent: var(--your-brand);
+    --ruvelo-on-accent: #fff;            /* text on the accent */
+    --ruvelo-font: var(--your-font);
+    --ruvelo-mono: var(--your-code-font);
+    --ruvelo-radius: 10px;
+    --ruvelo-sticky-top: 76px;           /* height of a sticky header, if you have one */
+}
+```
+
+Point them at your own variables and the pages follow your dark mode, whatever switches it; the "What's new" widget takes the accent, font and radius too. Every one is optional; the other shades are worked out from them. The pages don't change the rest of yours: their rules only apply inside `.ruvelo-feedback`, and every class starts with `fb-`.
+
+These settings are shared by every Ruvelo package with pages: `RUVELO_LAYOUT`, `RUVELO_SECTION` and `RUVELO_HEAD_SECTION` work for all of them, and the `FEEDBACK_*` ones override them here alone. Nothing is copied into your app, so updates keep working.
+
+Without `FEEDBACK_LAYOUT` the pages stand on their own in the Ruvelo house style, light or dark with the system. To change it beyond that, publish the views (`php artisan vendor:publish --tag=feedback-views`) and edit them in `resources/views/vendor/feedback`: the board, request, roadmap and changelog pages, the admin area in `manage/`, the widget in `components/whats-new.blade.php`, and the `partials/` they're built from. You then keep them up to date yourself.
 
 **Translations.** Every string on the public pages (board, request, roadmap, changelog), the "What's new" widget, the flash messages and the status e-mails comes from `lang/en/feedback.php`, read with `__('feedback::feedback.…')`. Publish it and copy `en` to your locale:
 
@@ -418,7 +440,7 @@ php artisan vendor:publish --tag=feedback-config
 | `middleware` | `['web']` | Every route. Add `auth` to make the whole portal private |
 | `manage_middleware` | `[]` | Added to the admin area, on top of the gate |
 | `routes` | `true` | Set to `false` to register routes yourself (copy `routes/web.php`) |
-| `layout` / `section` | `null` / `content` | Your layout view, and the section the pages fill. `null` uses the package's page |
+| `layout.view` / `.section` / `.head_section` | `null` / `content` / `null` (`FEEDBACK_LAYOUT`, `FEEDBACK_SECTION`, `FEEDBACK_HEAD_SECTION`, or the shared `RUVELO_*`) | The pages [in your layout](#making-it-look-like-your-app). `null` uses the package's page |
 | `app.label` / `app.url` | `null` | A link back to your app in the header |
 | `statuses` | five built-in | Key ⇒ `label` and `color` (`accent`, `lilac`, `success`, `warning`, `danger`, `neutral`, or a hex colour). Keep the built-in keys; add your own |
 | `open_statuses` | under review, planned, in progress | The board's default filter |
@@ -451,6 +473,10 @@ php artisan vendor:publish --tag=feedback-config
 | `run_migrations` | `true` | Set to `false` if you publish and run the migration yourself (`--tag=feedback-migrations`) |
 
 ## Upgrading
+
+### From 1.2 to 1.3
+
+Nothing to change. If you published the config and set `layout` to a view name, it keeps working as before; to use `FEEDBACK_LAYOUT`, the `--ruvelo-*` colours and `head_section`, replace its `layout` and `section` lines with the new `layout` block. A few classes gained the `fb-` prefix (`fb-num`, `fb-is-pinned`, `fb-is-locked`, `fb-is-official`, `fb-is-voted`, `fb-is-new`); views you published keep working, as long as you published their `partials/styles.blade.php` with them.
 
 ### From 1.1 to 1.2
 

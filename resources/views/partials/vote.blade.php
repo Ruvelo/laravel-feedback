@@ -7,12 +7,12 @@
     $votes = trans_choice('feedback::feedback.vote.count', $feature->votes_count, ['count' => $count]);
 @endphp
 @if ($feature->isLocked() || ! $canVote)
-    <span class="fb-vote-btn is-locked {{ $big ? 'fb-vote-btn--big' : '' }}" role="img" aria-label="{{ $feature->isLocked() ? __('feedback::feedback.vote.closed', ['votes' => $votes]) : $votes }}">@include('feedback::partials.icon', ['name' => 'up'])<span>{{ $count }}</span></span>
+    <span class="fb-vote-btn fb-is-locked {{ $big ? 'fb-vote-btn--big' : '' }}" role="img" aria-label="{{ $feature->isLocked() ? __('feedback::feedback.vote.closed', ['votes' => $votes]) : $votes }}">@include('feedback::partials.icon', ['name' => 'up'])<span>{{ $count }}</span></span>
 @elseif ($user === null)
     @if (Route::has('login'))
         <a class="fb-vote-btn {{ $big ? 'fb-vote-btn--big' : '' }}" href="{{ route('login') }}" aria-label="{{ __('feedback::feedback.vote.sign_in_so_far', ['votes' => $votes]) }}">@include('feedback::partials.icon', ['name' => 'up'])<span>{{ $count }}</span></a>
     @else
-        <span class="fb-vote-btn is-locked {{ $big ? 'fb-vote-btn--big' : '' }}" role="img" title="{{ __('feedback::feedback.vote.sign_in') }}" aria-label="{{ __('feedback::feedback.vote.sign_in_after', ['votes' => $votes]) }}">@include('feedback::partials.icon', ['name' => 'up'])<span>{{ $count }}</span></span>
+        <span class="fb-vote-btn fb-is-locked {{ $big ? 'fb-vote-btn--big' : '' }}" role="img" title="{{ __('feedback::feedback.vote.sign_in') }}" aria-label="{{ __('feedback::feedback.vote.sign_in_after', ['votes' => $votes]) }}">@include('feedback::partials.icon', ['name' => 'up'])<span>{{ $count }}</span></span>
     @endif
 @else
     <form class="fb-vote" method="post" action="{{ route('feedback.requests.vote', $feature) }}" data-feedback-vote data-feedback-title="{{ $feature->title }}">

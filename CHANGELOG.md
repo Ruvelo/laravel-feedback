@@ -6,6 +6,17 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-28
+
+### Added
+
+- The pages can sit inside your own layout, in your colours, with no views to publish: `FEEDBACK_LAYOUT` and `FEEDBACK_SECTION` (or the shared `RUVELO_LAYOUT` and `RUVELO_SECTION`) name your layout and its section, `FEEDBACK_HEAD_SECTION` puts the styles and meta tags in your `<head>`, and the `--ruvelo-*` CSS variables carry your colours, font and radius. An admin page your layout fails to render falls back to the package's own page. The "What's new" widget takes the same accent, font and radius. Without them nothing changes, and a published config with `layout` set to a view name keeps its old behaviour.
+
+### Changed
+
+- `layout` in the config is now a block (`view`, `section`, `head_section`) instead of the `layout` and `section` keys; the old keys still work in a published config.
+- The last unprefixed classes start with `fb-` (`fb-num`, `fb-is-pinned`, `fb-is-locked`, `fb-is-official`, `fb-is-voted`, `fb-is-new`), so your own styles for common names like `.num` or `.is-new` don't reach the pages or the widget. The package's own page also carries `ruvelo-feedback` on its `<body>`. Views you published keep working with the copy of `partials/styles.blade.php` published with them.
+
 ## [1.2.0] - 2026-12-26
 
 ### Fixed
@@ -64,7 +75,8 @@ First release.
 - Laravel Boost guidelines in `resources/boost/guidelines/core.blade.php`.
 - Ruvelo house style UI: light and dark, scoped styles, themable through CSS variables.
 
-[Unreleased]: https://github.com/Ruvelo/laravel-feedback/compare/v1.2.0...HEAD
+[Unreleased]: https://github.com/Ruvelo/laravel-feedback/compare/v1.3.0...HEAD
+[1.3.0]: https://github.com/Ruvelo/laravel-feedback/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/Ruvelo/laravel-feedback/compare/v1.1.1...v1.2.0
 [1.1.1]: https://github.com/Ruvelo/laravel-feedback/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/Ruvelo/laravel-feedback/compare/v1.0.0...v1.1.0

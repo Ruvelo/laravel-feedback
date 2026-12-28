@@ -208,7 +208,7 @@ class ChangelogTest extends TestCase
         $this->assertStringContainsString('/feedback/changelog" data-fb-wn-toggle', $html, 'Without JavaScript it is a link.');
         $this->assertStringContainsString('Fresh', $html);
         $this->assertStringContainsString('Old news', $html);
-        $this->assertSame(1, substr_count($html, 'fb-wn-item is-new'));
+        $this->assertSame(1, substr_count($html, 'fb-wn-item fb-is-new'));
         $this->assertStringContainsString('Improved', $html);
         $this->assertMatchesRegularExpression('/data-fb-wn-panel[^>]*hidden/', $html);
     }

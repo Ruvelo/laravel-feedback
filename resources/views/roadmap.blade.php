@@ -39,7 +39,7 @@
                                         @endif
                                     </div>
                                 </div>
-                                <span class="fb-rm-votes {{ $voted ? 'is-voted' : '' }}" aria-label="{{ trans_choice('feedback::feedback.roadmap.votes', $feature->votes_count) }}{{ $voted ? __('feedback::feedback.request.including_yours') : '' }}">@include('feedback::partials.icon', ['name' => 'up']){{ $feature->votes_count }}</span>
+                                <span class="fb-rm-votes {{ $voted ? 'fb-is-voted' : '' }}" aria-label="{{ trans_choice('feedback::feedback.roadmap.votes', $feature->votes_count) }}{{ $voted ? __('feedback::feedback.request.including_yours') : '' }}">@include('feedback::partials.icon', ['name' => 'up']){{ $feature->votes_count }}</span>
                             </li>
                         @endforeach
                     </ol>
